@@ -13,6 +13,7 @@ import { CURRENCY, LIMITS } from "@/lib/pricing";
 import { PLAN_COLUMNS, PRICING_TAG, type PlanRow } from "@/lib/plans";
 import { TAGS } from "@/lib/cache-tags";
 import { formatMoney } from "@/lib/format";
+import { isValidWeek, weekLabel } from "@/lib/weeks";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -258,6 +259,112 @@ export async function setPremium(formData: FormData) {
   if (publish) await notifyPublished(product, publishDate);
   await audit(supabase, admin.id, { action: "product.premium", target_type: "product", target_id: product.id, target_label: product.name, note: on ? "on" : "off" });
   revalidateEverywhere(product.slug);
+}
+
+// ------------------------------------------------------------------ packages (admin grants, no checkout)
+const PACKAGE_LABEL = { premium: "Premium", ad_feed: "Feed ad", ad_sidebar: "Sidebar ad" } as const;
+
+const grantSchema = z.object({
+  product_id: z.uuid(),
+  kind: z.enum(["premium", "ad_feed", "ad_sidebar"]),
+  weeks: z.array(z.string().refine(isValidWeek, "Invalid week")).max(LIMITS.maxWeeks, `At most ${LIMITS.maxWeeks} weeks at a time`),
+  note: z.string().trim().max(500).optional(),
+});
+
+export type GrantState = { ok?: string; error?: string };
+
+/** Map the RPC's exceptions (migration 0022) to messages an admin can act on. */
+function grantError(message: string, code?: string): string {
+  if (code === "PGRST202" || code === "42883") return "Run migration 0022 to enable package management.";
+  if (message.includes("already_premium")) return "This product already has Premium.";
+  if (message.includes("not_live")) return "Ads can only run for live (approved) products.";
+  if (message.includes("no_weeks")) return "Pick at least one week.";
+  const taken = message.match(/week_taken:(\S+)/);
+  if (taken) return `${weekLabel(taken[1])} is already booked for this placement. Nothing was assigned.`;
+  const past = message.match(/past_week:(\S+)/);
+  if (past) return `${weekLabel(past[1])} is in the past.`;
+  if (message.includes("not_found")) return "Product not found.";
+  return "Could not assign the package. Please retry.";
+}
+
+/** Give a maker's product a package for free (comp, partner deal, support). Recorded as a ₹0 payment. */
+export async function grantPackage(_prev: GrantState, formData: FormData): Promise<GrantState> {
+  const admin = await requireAdmin("/admin/packages");
+  const parsed = grantSchema.safeParse({
+    product_id: formData.get("product_id"),
+    kind: formData.get("kind"),
+    weeks: [...new Set(formData.getAll("weeks").map(String))].sort(),
+    note: formData.get("note") || undefined,
+  });
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const input = parsed.data;
+  const weeks = input.kind === "premium" ? [] : input.weeks;
+  if (input.kind !== "premium" && weeks.length === 0) return { error: "Pick at least one week." };
+
+  const supabase = await createClient();
+  const { data: product } = await supabase
+    .from("products")
+    .select("id, slug, name, maker_id, status, launch_date")
+    .eq("id", input.product_id)
+    .maybeSingle();
+  if (!product) return { error: "Product not found." };
+
+  const { error } = await supabase.rpc("admin_grant_package", {
+    p_product_id: product.id,
+    p_kind: input.kind,
+    p_weeks: weeks,
+    p_currency: CURRENCY,
+  });
+  if (error) {
+    console.error("[package.grant]", error.code, error.message);
+    return { error: grantError(error.message, error.code) };
+  }
+
+  const label = PACKAGE_LABEL[input.kind];
+  const weekText = weeks.map((w) => weekLabel(w, true)).join(", ");
+  const what = weeks.length ? `${label} (${weekText})` : label;
+  const published = input.kind === "premium" && product.status === "awaiting_plan";
+
+  await Promise.all([
+    audit(supabase, admin.id, { action: "package.grant", target_type: "product", target_id: product.id, target_label: product.name, note: [what, input.note].filter(Boolean).join(": ") }),
+    published
+      ? notifyPublished(product, !product.launch_date || product.launch_date < todayUTC() ? todayUTC() : product.launch_date)
+      : notifyUser(
+          product.maker_id,
+          { kind: "package_granted", title: `${product.name} got ${label}`, body: input.note || `The CleanLaunch team added ${what} to your listing, free of charge.`, link: "/dashboard/billing" },
+          {
+            template: "team-message",
+            vars: { PRODUCT: product.name, MESSAGE: `We added ${what} to ${product.name}, free of charge.${input.note ? ` ${input.note}` : ""}`, EDIT_URL: `/p/${product.slug}` },
+          },
+        ),
+  ]);
+  revalidateEverywhere(product.slug);
+  return { ok: `${what} assigned to ${product.name}.` };
+}
+
+/** Free an ad week (refund, moving a booking). The payment row stays as the record of what was sold. */
+export async function revokeAdSlot(formData: FormData) {
+  const admin = await requireAdmin("/admin/packages");
+  const id = z.uuid().safeParse(formData.get("id"));
+  if (!id.success) return;
+  const supabase = await createClient();
+  const { data: slot, error } = await supabase
+    .from("ad_slots")
+    .delete()
+    .eq("id", id.data)
+    .select("placement, iso_week, product:products(id, slug, name)")
+    .maybeSingle();
+  if (error) return console.error("[package.revoke]", error.code, error.message);
+  if (!slot) return; // already gone, or migration 0022 (delete policy) not applied
+  const product = slot.product as unknown as { id: string; slug: string; name: string } | null;
+  await audit(supabase, admin.id, {
+    action: "package.revoke",
+    target_type: "product",
+    target_id: product?.id ?? id.data,
+    target_label: product?.name,
+    note: `${slot.placement === "feed" ? "Feed ad" : "Sidebar ad"} ${weekLabel(slot.iso_week, true)}`,
+  });
+  revalidateEverywhere(product?.slug);
 }
 
 // ------------------------------------------------------------------ pricing (plans table)

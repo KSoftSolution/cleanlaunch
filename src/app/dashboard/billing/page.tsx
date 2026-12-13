@@ -167,7 +167,7 @@ export default async function BillingPage() {
                       <strong>{p.kind === "premium" ? premium.name : `${pricing.ads[p.kind === "ad_feed" ? "feed" : "sidebar"].name} · ${p.weeks.length} ${p.weeks.length === 1 ? "week" : "weeks"}`}</strong>
                       {p.product && <span className={ui.noteInline} style={{ color: "var(--text-muted)" }}>{p.product.name}</span>}
                     </td>
-                    <td className={ui.num}>{formatMoney(p.amount_cents, p.currency)}</td>
+                    <td className={ui.num}>{p.amount_cents === 0 && p.status === "paid" ? "Free" : formatMoney(p.amount_cents, p.currency)}</td>
                     <td><span className={styles.state} data-state={PAY_LABEL[p.status]}>{PAY_LABEL[p.status]}</span></td>
                   </tr>
                 ))}

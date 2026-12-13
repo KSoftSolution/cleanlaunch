@@ -63,13 +63,16 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                 <td className="muted" style={{ whiteSpace: "nowrap" }}>{timeAgo(u.created_at)}</td>
                 <td className="muted" style={{ whiteSpace: "nowrap" }}>{u.last_sign_in_at ? timeAgo(u.last_sign_in_at) : "never"}</td>
                 <td>
+                  <div className={styles.rowActions}>
+                  <Link href={`/admin/packages?user=${u.id}`} className="btn btn-ghost btn-sm">Packages</Link>
                   {u.id !== me?.id && u.role !== "admin" && (
-                    <form action={setUserBan} className={styles.rowActions}>
+                    <form action={setUserBan}>
                       <input type="hidden" name="id" value={u.id} />
                       <input type="hidden" name="banned" value={String(!u.banned)} />
                       <button className={u.banned ? "btn btn-ghost btn-sm" : "btn btn-danger btn-sm"}>{u.banned ? "Unban" : "Ban"}</button>
                     </form>
                   )}
+                  </div>
                 </td>
               </tr>
             ))}

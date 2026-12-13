@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getProfileRole } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { currentWeek } from "@/lib/weeks";
 import type { ProductStatus, UserRole } from "@/lib/types";
 
 /** Gate for every admin page/action. 404 (not 403) so the console's existence isn't revealed. */
@@ -207,4 +209,56 @@ export async function getListingDetails(id: string): Promise<ListingDetails | nu
     .maybeSingle();
   if (error) return null;
   return data as ListingDetails | null;
+}
+
+export type PackageProduct = {
+  id: string; slug: string; name: string; logo_url: string | null; status: ProductStatus;
+  is_premium: boolean; premium_since: string | null;
+  ads: { id: string; placement: "feed" | "sidebar"; iso_week: string; status: "reserved" | "active" }[];
+};
+export type PackagePayment = {
+  id: string; kind: "premium" | "ad_feed" | "ad_sidebar"; weeks: string[]; amount_cents: number; currency: string;
+  status: string; provider: string | null; created_at: string; product: { name: string; slug: string } | null;
+};
+
+/** One maker's packages for /admin/packages: products + current/upcoming ad weeks + history, in one parallel round. */
+export async function getUserPackages(userId: string) {
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) return null;
+  const supabase = await createClient(); // RLS: admins read every row
+  const [profile, products, ads, payments, auth] = await Promise.all([
+    supabase.from("profiles").select("id, full_name, username, banned").eq("id", userId).maybeSingle(),
+    supabase
+      .from("products")
+      .select("id, slug, name, logo_url, status, is_premium, premium_since")
+      .eq("maker_id", userId)
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("ad_slots")
+      .select("id, placement, iso_week, status, product_id, product:products!inner(maker_id)")
+      .eq("product.maker_id", userId)
+      .gte("iso_week", currentWeek())
+      .order("iso_week"),
+    supabase
+      .from("payments")
+      .select("id, kind, weeks, amount_cents, currency, status, provider, created_at, product:products(name, slug)")
+      .eq("user_id", userId)
+      .neq("status", "failed")
+      .order("created_at", { ascending: false })
+      .limit(30),
+    createAdminClient().auth.admin.getUserById(userId),
+  ]);
+  if (!profile.data) return null;
+  for (const [name, res] of [["products", products], ["ads", ads], ["payments", payments]] as const) {
+    if (res.error) console.error(`[packages:${name}]`, res.error.code, res.error.message);
+  }
+  const slots = (ads.data ?? []) as unknown as (PackageProduct["ads"][number] & { product_id: string })[];
+  return {
+    user: { ...(profile.data as { id: string; full_name: string | null; username: string | null; banned: boolean }), email: auth.data.user?.email ?? null },
+    products: ((products.data ?? []) as unknown as Omit<PackageProduct, "ads">[]).map((p) => ({
+      ...p,
+      is_premium: !!p.is_premium,
+      ads: slots.filter((s) => s.product_id === p.id),
+    })) as PackageProduct[],
+    payments: (payments.data ?? []) as unknown as PackagePayment[],
+  };
 }

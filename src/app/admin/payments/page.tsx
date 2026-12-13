@@ -15,7 +15,7 @@ const KIND: Record<string, string> = { premium: "Premium", ad_feed: "Feed ad", a
 
 type Row = {
   id: string; kind: string; weeks: string[]; amount_cents: number; currency: string; status: string;
-  needs_attention: boolean; created_at: string; product: { name: string; slug: string } | null;
+  needs_attention: boolean; provider: string | null; created_at: string; product: { name: string; slug: string } | null;
 };
 
 export default async function AdminPaymentsPage() {
@@ -23,7 +23,7 @@ export default async function AdminPaymentsPage() {
   const supabase = await createClient(); // RLS: admins read all payments
   const { data, error } = await supabase
     .from("payments")
-    .select("id, kind, weeks, amount_cents, currency, status, needs_attention, created_at, product:products(name, slug)")
+    .select("id, kind, weeks, amount_cents, currency, status, needs_attention, provider, created_at, product:products(name, slug)")
     .neq("status", "failed")
     .order("created_at", { ascending: false })
     .limit(200);
@@ -52,6 +52,7 @@ export default async function AdminPaymentsPage() {
                 <td>{formatMoney(r.amount_cents, r.currency)}</td>
                 <td>
                   <span className="badge" data-status={r.status === "paid" ? "approved" : r.status === "pending" ? "pending" : "rejected"}>{r.status}</span>
+                  {r.provider === "admin" && <span className="badge" style={{ marginLeft: 4 }}>assigned by admin</span>}
                   {r.needs_attention && <span className="badge" data-status="rejected" style={{ marginLeft: 4 }}>needs refund</span>}
                 </td>
                 <td className="muted">{timeAgo(r.created_at)}</td>
