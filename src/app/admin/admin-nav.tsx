@@ -12,6 +12,7 @@ const ITEMS = [
   { href: "/admin/products", label: "All products", icon: "box" },
   { href: "/admin/payments", label: "Payments", icon: "wallet" },
   { href: "/admin/pricing", label: "Pricing", icon: "tag" },
+  { href: "/admin/packages", label: "Packages", icon: "gift" },
   { href: "/admin/email", label: "Email", icon: "mail" },
   { href: "/admin/users", label: "Users", icon: "users" },
   { href: "/admin/activity", label: "Activity log", icon: "activity" },
