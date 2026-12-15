@@ -9,11 +9,11 @@ import { createClient } from "@/lib/supabase/server";
 import { todayUTC } from "@/lib/format";
 import { notifyUser, type EmailSpec } from "@/lib/notify";
 import { htmlNote } from "@/lib/mailer";
-import { CURRENCY, LIMITS } from "@/lib/pricing";
+import { CURRENCY, LIMITS, MAX_OFFLINE_AMOUNT, PAY_METHODS } from "@/lib/pricing";
 import { PLAN_COLUMNS, PRICING_TAG, type PlanRow } from "@/lib/plans";
 import { TAGS } from "@/lib/cache-tags";
 import { formatMoney } from "@/lib/format";
-import { isValidWeek, weekLabel } from "@/lib/weeks";
+import { currentWeek, isValidWeek, shiftWeek, weekDates, weekLabel } from "@/lib/weeks";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -261,21 +261,27 @@ export async function setPremium(formData: FormData) {
   revalidateEverywhere(product.slug);
 }
 
-// ------------------------------------------------------------------ packages (admin grants, no checkout)
+// ------------------------------------------------------------------ packages (admin grants: free or paid offline)
 const PACKAGE_LABEL = { premium: "Premium", ad_feed: "Feed ad", ad_sidebar: "Sidebar ad" } as const;
 
 const grantSchema = z.object({
   product_id: z.uuid(),
   kind: z.enum(["premium", "ad_feed", "ad_sidebar"]),
   weeks: z.array(z.string().refine(isValidWeek, "Invalid week")).max(LIMITS.maxWeeks, `At most ${LIMITS.maxWeeks} weeks at a time`),
+  method: z.enum(["free", "cash", "upi", "bank", "other"], { error: "Choose how it was paid" }),
+  amount: z.coerce
+    .number({ error: "Enter the amount received" })
+    .multipleOf(0.01, "At most 2 decimals")
+    .transform((r) => Math.round(r * 100))
+    .pipe(z.number().int().min(0, "Amount can't be negative").max(MAX_OFFLINE_AMOUNT, `Maximum is ${formatMoney(MAX_OFFLINE_AMOUNT, CURRENCY)}`)),
   note: z.string().trim().max(500).optional(),
 });
 
 export type GrantState = { ok?: string; error?: string };
 
-/** Map the RPC's exceptions (migration 0022) to messages an admin can act on. */
+/** Map the RPC's exceptions (migrations 0022, 0023) to messages an admin can act on. */
 function grantError(message: string, code?: string): string {
-  if (code === "PGRST202" || code === "42883") return "Run migration 0022 to enable package management.";
+  if (code === "PGRST202" || code === "42883") return "Run migration 0023 to assign packages.";
   if (message.includes("already_premium")) return "This product already has Premium.";
   if (message.includes("not_live")) return "Ads can only run for live (approved) products.";
   if (message.includes("no_weeks")) return "Pick at least one week.";
@@ -283,23 +289,28 @@ function grantError(message: string, code?: string): string {
   if (taken) return `${weekLabel(taken[1])} is already booked for this placement. Nothing was assigned.`;
   const past = message.match(/past_week:(\S+)/);
   if (past) return `${weekLabel(past[1])} is in the past.`;
+  if (message.includes("bad_amount")) return "Enter the amount received, or choose Free.";
   if (message.includes("not_found")) return "Product not found.";
   return "Could not assign the package. Please retry.";
 }
 
-/** Give a maker's product a package for free (comp, partner deal, support). Recorded as a ₹0 payment. */
+/** Give a maker's product a package without online checkout: free, or paid by cash/UPI/bank. Recorded as a payment. */
 export async function grantPackage(_prev: GrantState, formData: FormData): Promise<GrantState> {
   const admin = await requireAdmin("/admin/packages");
   const parsed = grantSchema.safeParse({
     product_id: formData.get("product_id"),
     kind: formData.get("kind"),
     weeks: [...new Set(formData.getAll("weeks").map(String))].sort(),
+    method: formData.get("method"),
+    amount: formData.get("method") === "free" ? 0 : formData.get("amount") || undefined,
     note: formData.get("note") || undefined,
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
   const input = parsed.data;
   const weeks = input.kind === "premium" ? [] : input.weeks;
   if (input.kind !== "premium" && weeks.length === 0) return { error: "Pick at least one week." };
+  if (weeks.some((w) => w > shiftWeek(currentWeek(), 52))) return { error: "Ads can be booked up to one year ahead." };
+  if (input.method !== "free" && input.amount === 0) return { error: "Enter the amount received, or choose Free." };
 
   const supabase = await createClient();
   const { data: product } = await supabase
@@ -314,6 +325,9 @@ export async function grantPackage(_prev: GrantState, formData: FormData): Promi
     p_kind: input.kind,
     p_weeks: weeks,
     p_currency: CURRENCY,
+    p_amount: input.amount,
+    p_method: input.method,
+    p_note: input.note ?? null,
   });
   if (error) {
     console.error("[package.grant]", error.code, error.message);
@@ -321,25 +335,26 @@ export async function grantPackage(_prev: GrantState, formData: FormData): Promi
   }
 
   const label = PACKAGE_LABEL[input.kind];
-  const weekText = weeks.map((w) => weekLabel(w, true)).join(", ");
+  const weekText = weeks.map((w) => `${weekLabel(w, true)}: ${weekDates(w)}`).join(", ");
   const what = weeks.length ? `${label} (${weekText})` : label;
+  const paid = input.method === "free" ? "free of charge" : `${formatMoney(input.amount, CURRENCY)} received (${PAY_METHODS[input.method]})`;
   const published = input.kind === "premium" && product.status === "awaiting_plan";
 
   await Promise.all([
-    audit(supabase, admin.id, { action: "package.grant", target_type: "product", target_id: product.id, target_label: product.name, note: [what, input.note].filter(Boolean).join(": ") }),
+    audit(supabase, admin.id, { action: "package.grant", target_type: "product", target_id: product.id, target_label: product.name, note: [what, paid, input.note].filter(Boolean).join(" · ") }),
     published
       ? notifyPublished(product, !product.launch_date || product.launch_date < todayUTC() ? todayUTC() : product.launch_date)
       : notifyUser(
           product.maker_id,
-          { kind: "package_granted", title: `${product.name} got ${label}`, body: input.note || `The CleanLaunch team added ${what} to your listing, free of charge.`, link: "/dashboard/billing" },
+          { kind: "package_granted", title: `${product.name} got ${label}`, body: `The CleanLaunch team added ${what}, ${paid}.${input.note ? ` ${input.note}` : ""}`, link: "/dashboard/billing" },
           {
             template: "team-message",
-            vars: { PRODUCT: product.name, MESSAGE: `We added ${what} to ${product.name}, free of charge.${input.note ? ` ${input.note}` : ""}`, EDIT_URL: `/p/${product.slug}` },
+            vars: { PRODUCT: product.name, MESSAGE: `We added ${what} to ${product.name}, ${paid}.${input.note ? ` ${input.note}` : ""}`, EDIT_URL: `/p/${product.slug}` },
           },
         ),
   ]);
   revalidateEverywhere(product.slug);
-  return { ok: `${what} assigned to ${product.name}.` };
+  return { ok: `${what} assigned to ${product.name}, ${paid}.` };
 }
 
 /** Free an ad week (refund, moving a booking). The payment row stays as the record of what was sold. */

@@ -7,6 +7,12 @@
  */
 export const CURRENCY = "INR";
 
+/** How an admin-assigned package was paid (payments.method, migration 0023). */
+export const PAY_METHODS = { free: "Free", cash: "Cash", upi: "UPI", bank: "Bank transfer", other: "Other" } as const;
+export type PayMethod = keyof typeof PAY_METHODS;
+/** Largest offline amount an admin can record: ₹10,00,000 (paise). */
+export const MAX_OFFLINE_AMOUNT = 100_000_000;
+
 export type AdPlacement = "feed" | "sidebar";
 export type PlanKind = "premium" | "ad_feed" | "ad_sidebar";
 
