@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAdminUsers, getUserPackages, requireAdmin } from "@/lib/admin";
-import { getAdWeekOptions } from "@/lib/promo";
+import { getAdminUsers, getBookedAdWeeks, getUserPackages, requireAdmin } from "@/lib/admin";
+import { getPricing } from "@/lib/plans";
+import { PAY_METHODS } from "@/lib/pricing";
 import { setPremium, revokeAdSlot } from "@/app/admin/actions";
 import { formatMoney, timeAgo, initials } from "@/lib/format";
-import { weekLabel, weekDates } from "@/lib/weeks";
+import { currentWeek, weekLabel, weekDates } from "@/lib/weeks";
 import { STATUS_LABEL } from "@/lib/types";
 import { ProductLogo } from "@/components/product-logo";
 import { Icon } from "@/components/icon";
@@ -36,7 +37,7 @@ async function PickUser({ q, page }: { q: string; page: number }) {
       <header className={ui.head}>
         <div>
           <h1>Packages</h1>
-          <p>Assign or upgrade a package for any user: Premium or ad weeks on their products, free of charge.</p>
+          <p>Assign or upgrade a package for any user: Premium or ad weeks on their products, free or paid offline (cash, UPI, bank).</p>
         </div>
         <form role="search" className={ui.filters}>
           <input name="q" type="search" className="input" placeholder="Search email, name or username…" defaultValue={q} aria-label="Search users" style={{ width: 280 }} />
@@ -94,7 +95,7 @@ async function PickUser({ q, page }: { q: string; page: number }) {
 
 /** Step 2: one user's products, what each has now, and what to assign. */
 async function UserPackages({ userId }: { userId: string }) {
-  const [data, weeks] = await Promise.all([getUserPackages(userId), getAdWeekOptions()]);
+  const [data, booked, pricing] = await Promise.all([getUserPackages(userId), getBookedAdWeeks(), getPricing()]);
   if (!data) notFound();
   const { user, products, payments } = data;
 
@@ -155,7 +156,7 @@ async function UserPackages({ userId }: { userId: string }) {
                 ))}
               </ul>
 
-              <GrantForm productId={p.id} live={p.status === "approved"} isPremium={p.is_premium} weeks={weeks} />
+              <GrantForm productId={p.id} live={p.status === "approved"} isPremium={p.is_premium} booked={booked} thisWeek={currentWeek()} pricing={pricing} />
             </section>
           ))}
         </div>
@@ -173,13 +174,14 @@ async function UserPackages({ userId }: { userId: string }) {
                 {payments.map((r) => (
                   <tr key={r.id}>
                     <td>{r.product ? <Link href={`/p/${r.product.slug}`}>{r.product.name}</Link> : "—"}</td>
-                    <td>{KIND[r.kind] ?? r.kind}{r.weeks.length > 0 && <span className="muted"> · {r.weeks.map((w) => weekLabel(w)).join(", ")}</span>}</td>
+                    <td>{KIND[r.kind] ?? r.kind}{r.weeks.length > 0 && <span className="muted"> · {r.weeks.map((w) => `${weekLabel(w)} (${weekDates(w)})`).join(", ")}</span>}</td>
                     <td>
                       {r.provider === "admin"
-                        ? <span className="badge" data-status="approved">Assigned by admin</span>
+                        ? <span className="badge" data-status="approved">By admin: {PAY_METHODS[r.method ?? "free"]}</span>
                         : <span className="badge" data-status={r.status === "paid" ? "approved" : "pending"}>{r.status === "paid" ? "Paid" : r.status}</span>}
+                      {r.note && <small className="muted" style={{ display: "block" }}>{r.note}</small>}
                     </td>
-                    <td className={ui.num}>{formatMoney(r.amount_cents, r.currency)}</td>
+                    <td className={ui.num}>{r.amount_cents === 0 ? "Free" : formatMoney(r.amount_cents, r.currency)}</td>
                     <td className="muted" style={{ whiteSpace: "nowrap" }}>{timeAgo(r.created_at)}</td>
                   </tr>
                 ))}

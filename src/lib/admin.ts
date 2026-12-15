@@ -6,6 +6,7 @@ import { getProfileRole } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { currentWeek } from "@/lib/weeks";
+import type { PayMethod } from "@/lib/pricing";
 import type { ProductStatus, UserRole } from "@/lib/types";
 
 /** Gate for every admin page/action. 404 (not 403) so the console's existence isn't revealed. */
@@ -218,7 +219,7 @@ export type PackageProduct = {
 };
 export type PackagePayment = {
   id: string; kind: "premium" | "ad_feed" | "ad_sidebar"; weeks: string[]; amount_cents: number; currency: string;
-  status: string; provider: string | null; created_at: string; product: { name: string; slug: string } | null;
+  status: string; provider: string | null; method?: PayMethod | null; note?: string | null; created_at: string; product: { name: string; slug: string } | null;
 };
 
 /** One maker's packages for /admin/packages: products + current/upcoming ad weeks + history, in one parallel round. */
@@ -240,7 +241,7 @@ export async function getUserPackages(userId: string) {
       .order("iso_week"),
     supabase
       .from("payments")
-      .select("id, kind, weeks, amount_cents, currency, status, provider, created_at, product:products(name, slug)")
+      .select("*, product:products(name, slug)") // * so the page still loads before migration 0023 adds method + note
       .eq("user_id", userId)
       .neq("status", "failed")
       .order("created_at", { ascending: false })
@@ -261,4 +262,12 @@ export async function getUserPackages(userId: string) {
     })) as PackageProduct[],
     payments: (payments.data ?? []) as unknown as PackagePayment[],
   };
+}
+
+/** Every booked ad week from now on, as "feed:2026-W51" keys, for the assign form. */
+export async function getBookedAdWeeks() {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("ad_slots").select("placement, iso_week").gte("iso_week", currentWeek());
+  if (error) throw error;
+  return (data ?? []).map((s) => `${s.placement}:${s.iso_week}`);
 }
