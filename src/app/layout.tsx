@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata, Viewport } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
@@ -46,7 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           ]}
         />
         <a href="#main" className="sr-only">Skip to content</a>
-        <SiteHeader />
+        <Suspense fallback={<header aria-hidden="true" style={{ height: 64 }} />}>
+          <SiteHeader />
+        </Suspense>
         <main id="main">{children}</main>
         <SiteFooter />
         <ImpressionTracker />

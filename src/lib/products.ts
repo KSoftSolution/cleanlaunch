@@ -55,6 +55,44 @@ export async function getLaunches(opts: LaunchOpts = {}): Promise<ProductCardDat
   return (res.data ?? []) as unknown as ProductCardData[];
 }
 
+type LaunchPageOpts = { page?: number; pageSize?: number; categorySlug?: string };
+
+/**
+ * One page of approved products plus the total count, for paginated listings.
+ * Same filters and order as getLaunches (id as a last tie-break so pages never repeat or skip a row).
+ * Cached for everyone; page and size are clamped so URLs can't mint unbounded cache entries.
+ */
+export async function getLaunchesPage(opts: LaunchPageOpts = {}): Promise<{ items: ProductCardData[]; total: number }> {
+  "use cache";
+  cacheTag(TAGS.board);
+  cacheLife("board");
+  if (opts.categorySlug && !(await getCategories()).some((c) => c.slug === opts.categorySlug)) return { items: [], total: 0 };
+  const pageSize = Math.min(Math.max(Math.floor(opts.pageSize ?? 12), 1), 48);
+  const page = Math.min(Math.max(Math.floor(opts.page ?? 1), 1), 500);
+  const from = (page - 1) * pageSize;
+  const today = todayUTC();
+  const categorySlug = opts.categorySlug ?? null;
+  const cols = categorySlug ? CARD_COLUMNS.replace("categories(", "categories!inner(") : CARD_COLUMNS;
+  const run = (select: string) => {
+    let q = publicDb
+      .from("products")
+      .select(select, { count: "exact" })
+      .eq("status", "approved")
+      .lte("launch_date", today);
+    if (categorySlug) q = q.eq("categories.slug", categorySlug);
+    return q
+      .order("launch_date", { ascending: false, nullsFirst: false })
+      .order("upvote_count", { ascending: false })
+      .order("id")
+      .range(from, from + pageSize - 1);
+  };
+  let res = await run(`${cols}, is_premium`);
+  if (res.error?.code === "42703") res = await run(cols); // before migration 0009
+  if (res.error?.code === "PGRST103") return { items: [], total: 0 }; // page past the end
+  if (res.error) throw res.error;
+  return { items: (res.data ?? []) as unknown as ProductCardData[], total: res.count ?? 0 };
+}
+
 const DETAIL_EXTRA =
   "problem, audience, features, pricing_model, pricing_note, platforms, tags, video_url, x_url, linkedin_url, github_url, maker_comment, preferred_launch_date";
 

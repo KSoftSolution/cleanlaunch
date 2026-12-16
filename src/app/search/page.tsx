@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getUser } from "@/lib/auth";
-import { getUpvotedIds, searchProducts } from "@/lib/products";
+import { getUpvotedIds } from "@/lib/products";
+import { searchProductCards } from "@/lib/search";
 import { EmptyState, ProductCard, ProductList } from "@/components/product-card";
 
 // Per-visitor page (session, search query or one-time token): rendered per request, never prerendered.
@@ -13,7 +14,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
 
-  const [user, results] = await Promise.all([getUser(), q ? searchProducts(q) : Promise.resolve([])]);
+  const [user, results] = await Promise.all([getUser(), q ? searchProductCards(q) : Promise.resolve([])]);
   const upvoted = await getUpvotedIds(user?.id, results.map((p) => p.id));
 
   return (
@@ -36,7 +37,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         <EmptyState
           icon="search"
           title="No matches"
-          text="Try a different keyword, or browse all launches."
+          text="Try a topic instead, like email, payments or analytics, or browse all launches."
           action={<Link href="/launches" className="btn btn-ghost">Browse launches</Link>}
         />
       ) : (
