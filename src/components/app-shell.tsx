@@ -53,6 +53,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/", label: "This week", icon: "flame", badge: live.length || undefined },
     { href: "/launches", label: "All launches", icon: "rocket" },
     { href: "/explore", label: "Explore", icon: "compass" },
+    { href: "/tools", label: "Free tools", icon: "wrench", section: true },
     { href: "/pricing", label: "Pricing", icon: "tag" },
   ];
 
@@ -69,6 +70,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
         )}
+        <div className={styles.leftStick}>
         {best.length > 0 && (
           <section className={styles.best}>
             <h2>Hall of fame <span>last week</span></h2>
@@ -90,6 +92,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
         {/* Signed-in links appear after the session loads; kept below the public lists so nothing above them shifts. */}
         <WorkspaceNav className={styles.nav} />
         <p className={styles.kbd}>Press <kbd>/</kbd> to search</p>
+        </div>
       </aside>
 
       <div className={styles.main}>{children}</div>

@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 import { getUser } from "@/lib/auth";
-import { fetchLogoDataUrl, readSiteInfo, type SiteInfo } from "@/lib/site-info";
+import { fetchImageDataUrl, readSiteInfo, type SiteInfo } from "@/lib/site-info";
 
 export type AutofillResult = { ok: true; info: SiteInfo; logoDataUrl?: string } | { ok: false; error: string };
 
@@ -17,7 +17,7 @@ export async function autofillFromWebsite(raw: string): Promise<AutofillResult> 
 
   try {
     const info = await readSiteInfo(url.data);
-    const logoDataUrl = info.logo ? await fetchLogoDataUrl(info.logo) : undefined;
+    const logoDataUrl = info.logo ? await fetchImageDataUrl(info.logo) : undefined;
     if (!info.name && !info.description && !logoDataUrl) return { ok: false, error: "We couldn't read details from that site. Please fill them in." };
     return { ok: true, info, logoDataUrl };
   } catch (err) {

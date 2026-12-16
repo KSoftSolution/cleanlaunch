@@ -26,6 +26,7 @@ export async function SiteHeader() {
           <Link href="/launches">Launches<PendingBar /></Link>
           <Link href="/explore">Explore<PendingBar /></Link>
           <Link href="/pricing">Pricing<PendingBar /></Link>
+          <Link href="/tools">Tools<PendingBar /></Link>
         </nav>
 
         <div className={styles.searchSlot}>

@@ -1,10 +1,12 @@
 .shell {
-  display: grid; grid-template-columns: 210px minmax(0, 1fr) 300px; gap: clamp(var(--space-6), 3vw, var(--space-10, 2.5rem));
+  display: grid; grid-template-columns: 236px minmax(0, 1fr) 300px; gap: clamp(var(--space-6), 3vw, var(--space-10, 2.5rem));
   align-items: start; padding-block: var(--space-8) var(--space-16); /* width comes from .container (1440px on shell pages) */
 }
-.main { min-width: 0; display: grid; gap: var(--space-8); }
-/* Scrolls with the page: no inner scroll box, so nothing is hidden and it never drifts sideways. */
-.left { display: grid; gap: var(--space-6); min-width: 0; }
+.main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
+/* No inner scroll box, so nothing is hidden. Like the rail, the column spans the full row and its
+   lower group stays in view, so long pages don't end up with an empty left side. */
+.left { align-self: stretch; align-content: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0; }
+.leftStick { position: sticky; top: 88px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .launchBtn { justify-content: center; }
 .nav { display: grid; gap: 1px; }
 .nav p { padding: 0 var(--space-3); margin-bottom: var(--space-1); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
@@ -12,9 +14,9 @@
 .nav a > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .nav a em { font-style: normal; font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: var(--radius-full); background: var(--surface-2); color: var(--text-muted); }
 .nav a:hover { background: var(--surface-2); color: var(--text); }
-.nav a[aria-current="page"] { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--text); font-weight: 650; }
-.nav a[aria-current="page"] svg { color: var(--brand); }
-.nav a[aria-current="page"] em { background: var(--brand); color: var(--bg); }
+.nav a[aria-current] { background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--text); font-weight: 650; }
+.nav a[aria-current] svg { color: var(--brand); }
+.nav a[aria-current] em { background: var(--brand); color: var(--bg); }
 .nav a .hash { flex: 0 0 16px; text-align: center; font-weight: 700; color: var(--brand); }
 .kbd { padding: 0 var(--space-3); font-size: var(--text-xs); color: var(--text-muted); }
 /* The rail spans the full row so its lower group can stay in view while the centre scrolls
@@ -97,9 +99,10 @@
 .best { padding: var(--space-4); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 .best h2 { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: 800; }
 .best h2 span { font-size: var(--text-xs); font-weight: 500; color: var(--text-muted); }
-.best ol { display: grid; padding: 0; list-style: none; }
+.best ol { display: grid; grid-template-columns: minmax(0, 1fr); padding: 0; list-style: none; }
 .best li + li { border-top: 1px solid var(--border); }
 .best a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+.left .best a { gap: var(--space-2); }
 .best a:hover strong { color: var(--brand); }
 .best :global(.ugc) { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; font-size: var(--text-sm); }
 .pos { width: 18px; font-family: var(--font-mono, ui-monospace, monospace); font-size: var(--text-xs); font-weight: 700; color: var(--text-muted); }

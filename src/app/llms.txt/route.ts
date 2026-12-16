@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { cacheLife } from "next/cache";
 import { env } from "@/lib/env";
+import { TOOLS } from "@/lib/tools/registry";
 
 /** https://llmstxt.org: a concise markdown guide so AI assistants can understand and cite the site. */
 export async function GET() {
@@ -38,6 +39,9 @@ async function buildLlmsTxt() {
 1. Submit a product (free). A human reviews it within 24 hours.
 2. It launches on a chosen day and competes on that ISO week's board (Monday–Sunday, UTC) by upvotes.
 3. The page stays live forever with reviews, discussion and screenshots.
+
+## Free tools
+${TOOLS.map((t) => `- [${t.name}](${site}/tools/${t.slug}): ${t.summary}`).join("\n")}
 
 ## Top products
 ${(products ?? []).map((p) => `- [${line(p.name)}](${site}/p/${p.slug}): ${line(p.tagline)}${(p.category as unknown as { name: string } | null)?.name ? ` (${(p.category as unknown as { name: string }).name})` : ""}, ${p.upvote_count} upvotes`).join("\n")}

@@ -70,6 +70,18 @@ const PATHS = {
   sun: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" /></>,
   moon: <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />,
   infinity: <path d="M12 12c-2-2.67-4-4-6-4a4 4 0 1 0 0 8c2 0 4-1.33 6-4Zm0 0c2 2.67 4 4 6 4a4 4 0 0 0 0-8c-2 0-4 1.33-6 4Z" />,
+  // Free tools: one glyph per tool, named after what it does.
+  gauge: <><path d="M4.2 18a9 9 0 1 1 15.6 0" /><path d="m12 14 4-5" /><circle cx="12" cy="14" r="1.5" fill="currentColor" /></>,
+  linkCard: <><rect x="3" y="3" width="18" height="18" rx="2.5" /><path d="M3 13h18M7 17h8" /><path d="m7 13 4-5 3 3 1.5-1.5L18 13" /></>,
+  redirect: <><circle cx="5" cy="18" r="2" /><path d="M5 16v-4a5 5 0 0 1 5-5h10" /><path d="m16 3 4 4-4 4" /></>,
+  mailCheck: <><path d="M21 11V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h7" /><path d="m21 6.5-9.5 6L2 6.5" /><path d="m15 18.5 2.5 2.5 4.5-5" /></>,
+  searchResult: <><circle cx="7" cy="7" r="4" /><path d="m10 10 2.5 2.5M15 5h6M15 9h6M3 16h18M3 20h12" /></>,
+  robot: <><rect x="4" y="8" width="16" height="12" rx="3" /><path d="M12 8V4M2 13v3M22 13v3M9.5 16.5h5" /><circle cx="12" cy="3" r="1" fill="currentColor" /><circle cx="9" cy="13" r="1" fill="currentColor" /><circle cx="15" cy="13" r="1" fill="currentColor" /></>,
+  fileSpark: <><path d="M19 11V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h5" /><path d="M13 2v6h6M8 13h3" /><path d="M17.5 13.5c.5 2.7 1.3 3.5 4 4-2.700.5-3.500 1.300-4 4-.5-2.700-1.300-3.500-4-4 2.700-.5 3.500-1.300 4-4Z" /></>,
+  faq: <><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M9.700 8a2.400 2.400 0 0 1 4.600.8c0 1.600-2.300 1.900-2.300 3.200M12 14.200h.01" /></>,
+  linkTag: <><path d="M3 5h3c7 0 5 7 12 7M3 19h3c7 0 5-7 12-7M3 12h15" /><path d="m17 8 4 4-4 4" /></>,
+  textCheck: <><path d="m3 15 4.500-11L12 15M4.600 11h5.800M15 6h6M15 11h6" /><path d="m13 18.500 2.500 2.500 5-5" /></>,
+  checklist: <><path d="m3 6 1.500 1.500L7.500 4.500M3 12.500 4.500 14l3-3M3 19l1.500 1.500 3-3M11 6h10M11 12.500h10M11 19h10" /></>,
   target: <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></>,
   heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />,
 } as const;

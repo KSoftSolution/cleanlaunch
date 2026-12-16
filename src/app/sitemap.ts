@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getAllApprovedSlugs, getCategories } from "@/lib/products";
+import { TOOLS } from "@/lib/tools/registry";
 import { createClient } from "@/lib/supabase/server";
 
 const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -11,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/launches`, changeFrequency: "hourly", priority: 0.9 },
     { url: `${base}/explore`, changeFrequency: "daily", priority: 0.7 },
     { url: `${base}/pricing`, changeFrequency: "monthly", priority: 0.5 },
+    { url: `${base}/tools`, changeFrequency: "monthly", priority: 0.7 },
+    ...TOOLS.map((t) => ({ url: `${base}/tools/${t.slug}`, changeFrequency: "monthly" as const, priority: 0.6 })),
     ...categories.map((c) => ({ url: `${base}/launches/${c.slug}`, changeFrequency: "daily" as const, priority: 0.7 })),
     ...products.map((p) => ({
       url: `${base}/p/${p.slug}`,

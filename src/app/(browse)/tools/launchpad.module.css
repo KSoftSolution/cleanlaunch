@@ -1,0 +1,22 @@
+/* Always a night scene, in both themes, so colours are fixed here on purpose. */
+.art { display: block; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.tower { stroke: #5a4f8f; stroke-width: 2; }
+.arm { stroke: #5a4f8f; stroke-width: 5; }
+.beacon { fill: #ff5d5d; animation: blink 1.6s steps(1) infinite; }
+.body { fill: #f7f6f2; }
+.shade { fill: #d6d2e6; }
+.fin { fill: #7a5cff; }
+.port { fill: #1b1440; stroke: #7a5cff; stroke-width: 5; }
+.glint { stroke: #fff; stroke-width: 2.5; }
+.stripe { stroke: #c6ff3d; stroke-width: 7; stroke-linecap: butt; }
+.nozzle { fill: #3a3166; }
+.steam { fill: #cfc8ee; }
+.steam circle { transform-box: fill-box; transform-origin: center; animation: puff 3s ease-in-out infinite; }
+.steam circle:nth-child(even) { animation-delay: -1.5s; }
+.wire { stroke: #c6ff3d; stroke-width: 1.5; stroke-dasharray: 1 5; }
+.ok { fill: #c6ff3d; }
+.bad { fill: #ff5d5d; transform-box: fill-box; transform-origin: center; animation: puff 1.6s ease-in-out infinite; }
+.notes text { font: 600 12px var(--font-mono); fill: #c6ff3d; text-anchor: end; }
+.notes .badText { fill: #ff8d8d; }
+@keyframes blink { 50% { opacity: 0.2; } }
+@keyframes puff { 50% { scale: 1.25; } }

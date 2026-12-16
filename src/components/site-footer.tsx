@@ -30,6 +30,7 @@ export function SiteFooter() {
           <div>
             <h3>Makers</h3>
             <Link href="/submit">Launch a product</Link>
+            <Link href="/tools">Free tools</Link>
             <Link href="/dashboard">Dashboard</Link>
           </div>
           <div>

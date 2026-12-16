@@ -7,7 +7,7 @@ const PROTECTED_PREFIXES = ["/dashboard", "/submit", "/settings", "/welcome", "/
 const AUTH_PAGES = ["/login", "/signup"];
 
 /** Machine endpoints (webhooks, cron, beacons): no user session needed, skip the auth round-trip. */
-const NO_SESSION = ["/api/webhooks/", "/api/cron/", "/api/track", "/api/email/", "/api/auth/send-email", "/go/"];
+const NO_SESSION = ["/api/webhooks/", "/api/cron/", "/api/track", "/api/email/", "/api/auth/send-email", "/api/tools/", "/go/"];
 
 /** Supabase keeps the session in "sb-<ref>-auth-token" cookies (chunked as .0, .1 when large). */
 const hasAuthCookie = (request: NextRequest) => request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));

@@ -1,0 +1,85 @@
+/* Countdown layout: flat rows on hairlines, one column, no card grid.
+   Sizes follow the centre column, which is only ~545px on a 1225px screen, so nothing here needs width to look right. */
+
+.head { display: grid; gap: var(--space-3); }
+.head h1 { font-size: var(--text-3xl); font-weight: 850; line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance; }
+.head .toolName { font-size: var(--text-2xl); line-height: 1.1; letter-spacing: -0.03em; }
+.head p { font-size: var(--text-lg); color: var(--text-muted); text-wrap: pretty; }
+.back { display: inline-flex; align-items: center; gap: var(--space-1); justify-self: start; margin-bottom: var(--space-2); font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); }
+.back:hover { color: var(--text); }
+
+/* Night launch scene. The rocket stands on the address bar, so the scene has no bottom padding. */
+.hero {
+  padding: var(--space-6); border-radius: var(--radius-lg); color: #fff;
+  background:
+    radial-gradient(1px 1px at 3% 4%, #fff, transparent), radial-gradient(1.5px 1.5px at 44% 4%, #cfc8ee, transparent),
+    radial-gradient(1px 1px at 52% 22%, #fff, transparent), radial-gradient(1.5px 1.5px at 93% 14%, #fff, transparent),
+    radial-gradient(1px 1px at 45% 58%, #cfc8ee, transparent), radial-gradient(1px 1px at 6% 66%, #fff, transparent),
+    linear-gradient(#120c2e, #2a1c6b);
+}
+.scene { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: end; }
+.scene > div { align-self: center; padding-block: var(--space-2) var(--space-6); }
+.scene h1 { font-size: clamp(2rem, 1.1rem + 2.1vw, 3rem); font-weight: 850; line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; }
+.scene p { margin-top: var(--space-3); color: #cfc8ee; }
+
+.bar { position: relative; display: flex; align-items: center; padding: 5px; border-radius: var(--radius); background: #fff; color: #1c1917; }
+.bar:focus-within { box-shadow: 0 0 0 3px var(--accent); }
+.bar span { padding-left: var(--space-3); font: 500 var(--text-base) var(--font-mono); color: #57534e; }
+.bar input { flex: 1; min-width: 0; height: 46px; padding: 0 var(--space-2) 0 2px; border: 0; background: none; font: 500 var(--text-base) var(--font-mono); outline: none; }
+.bar button { flex-shrink: 0; height: 46px; padding: 0 var(--space-6); border: 0; border-radius: 7px; background: var(--accent); color: #1c1917; font-size: var(--text-sm); font-weight: 750; cursor: pointer; }
+.bar button:hover { filter: brightness(0.93); }
+
+/* ---- countdown stages ---- */
+/* Each stage heading stays under the site header until the next one pushes it out, so scrolling counts down. */
+.stage header {
+  position: sticky; top: 64px; z-index: 1; display: flex; align-items: baseline; gap: var(--space-4);
+  padding-block: var(--space-3); border-bottom: 2px solid var(--text); background: var(--bg);
+}
+.when { font: 800 var(--text-2xl) / 1 var(--font-mono); letter-spacing: -0.06em; }
+.stage h2, .faq h2 { font-size: var(--text-lg); font-weight: 750; }
+.stage header p { margin-left: auto; font-size: var(--text-sm); color: var(--text-muted); }
+
+.list { padding: 0; list-style: none; }
+.list li { border-bottom: 1px solid var(--border); }
+.list a { position: relative; display: grid; grid-template-columns: 20px auto minmax(0, 1fr); align-items: center; gap: 2px var(--space-4); padding: var(--space-3) 0; }
+/* Name and sample share the first line; the summary gets the full width below. */
+.list strong { font-weight: 750; }
+.list small { grid-column: 2 / -1; font-size: var(--text-sm); color: var(--text-muted); }
+/* Sample output, struck with a highlighter on hover. */
+.list code {
+  justify-self: end; max-width: 100%; padding: 3px 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font: 600 var(--text-xs) / 1.6 var(--font-mono); color: var(--text-muted);
+  background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 0 / 0 100%; transition: background-size 0.25s var(--ease), color 0.15s;
+}
+.list a:hover code, .list a:focus-visible code { background-size: 100% 100%; color: #1c1917; }
+.list a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+.liftoff { display: flex; align-items: center; gap: var(--space-6); padding: var(--space-6); border-radius: var(--radius); background: var(--text); color: var(--bg); }
+.liftoff .when { font-size: var(--text-3xl); }
+.liftoff h2 { font-size: var(--text-lg); }
+.liftoff p { font-size: var(--text-sm); opacity: 0.75; }
+.liftoff > a { margin-left: auto; flex-shrink: 0; border-radius: 7px; background: var(--accent); color: #1c1917; }
+
+/* ---- tool page ---- */
+/* Minimum height: the sections below don't jump when a tool's code arrives after a client navigation. */
+.tool { display: grid; gap: var(--space-4); align-content: start; min-width: 0; min-height: 140px; }
+.tool > * { min-width: 0; }
+.faq h2 { padding-bottom: var(--space-3); border-bottom: 2px solid var(--text); }
+.faq details { border-bottom: 1px solid var(--border); }
+.faq summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); padding-block: var(--space-4); font-weight: 650; cursor: pointer; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary svg { flex-shrink: 0; color: var(--text-muted); transition: rotate 0.2s; }
+.faq details[open] summary svg { rotate: 45deg; }
+.faq details p { max-width: 62ch; padding-bottom: var(--space-4); font-size: var(--text-sm); }
+
+@media (max-width: 560px) {
+  .hero { padding: var(--space-4); }
+  .scene { grid-template-columns: minmax(0, 1fr); }
+  .scene > div { padding-bottom: 0; }
+  .scene > svg { width: 100%; height: 210px; }
+  .bar span { display: none; }
+  .bar input { padding-left: var(--space-3); }
+  .bar button { padding: 0 var(--space-4); }
+  .liftoff { flex-wrap: wrap; gap: var(--space-4); }
+  .liftoff > a { margin: 0; flex-basis: 100%; }
+}
