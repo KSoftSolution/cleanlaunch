@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { cacheLife } from "next/cache";
 import { NewsletterForm } from "./newsletter-form";
 import styles from "./site-footer.module.css";
@@ -18,7 +19,9 @@ export function SiteFooter() {
           <strong>CleanLaunch</strong>
           <p className="muted">Launch, discover &amp; get discovered.</p>
           <p className={styles.nlLabel}>Get the best new launches in your inbox.</p>
-          <NewsletterForm />
+          <Suspense fallback={<div className={styles.nlSkeleton} aria-hidden="true" />}>
+            <NewsletterForm />
+          </Suspense>
         </div>
         <nav className={styles.cols} aria-label="Footer">
           <div>
