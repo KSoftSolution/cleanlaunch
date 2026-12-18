@@ -90,3 +90,11 @@
   .liftoff { flex-wrap: wrap; gap: var(--space-4); }
   .liftoff > a { margin: 0; flex-basis: 100%; }
 }
+
+@media (max-width: 760px) {
+  .scene { grid-template-columns: minmax(0, 1fr); }
+  .scene > div { padding-bottom: 0; }
+}
+@media (max-width: 720px) {
+  .stage header { top: 111px; }
+}

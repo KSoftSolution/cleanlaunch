@@ -2,7 +2,7 @@
 .count { font-size: var(--text-sm); color: var(--text-muted); }
 
 /* ---- Card view ---- */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--space-4); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: var(--space-4); }
 
 .card {
   position: relative;
@@ -94,3 +94,7 @@ a.num:hover, a.step:hover { border-color: var(--text-muted); }
 .num[aria-current="page"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .step[aria-disabled="true"] { opacity: 0.45; }
 .gap { padding: 0 var(--space-1); color: var(--text-muted); }
+@media (max-width: 560px) {
+  .grid { gap: var(--space-3); }
+  .card { min-height: 280px; border-radius: 18px; }
+}

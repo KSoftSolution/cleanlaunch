@@ -40,6 +40,18 @@ export async function SiteHeader() {
           </Suspense>
         </div>
       </div>
+
+      {/* Phones and small tablets: the full nav as one swipeable row (no JS, part of the static shell). */}
+      <nav className={styles.mobileNav} aria-label="Sections">
+        <div className="container">
+          <Link href="/">This week<PendingBar /></Link>
+          <Link href="/launches">Launches<PendingBar /></Link>
+          <Link href="/explore">Explore<PendingBar /></Link>
+          <Link href="/tools">Free tools<PendingBar /></Link>
+          <Link href="/directories">Directories<PendingBar /></Link>
+          <Link href="/pricing">Pricing<PendingBar /></Link>
+        </div>
+      </nav>
     </header>
   );
 }

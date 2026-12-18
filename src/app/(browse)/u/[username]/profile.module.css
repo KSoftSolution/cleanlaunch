@@ -29,7 +29,7 @@
 .block { display: grid; gap: var(--space-4); }
 
 .awards { display: grid; gap: var(--space-3); }
-.awards ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-2); padding: 0; list-style: none; }
+.awards ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--space-2); padding: 0; list-style: none; }
 .awards a { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 .awards a > span:last-child { display: grid; min-width: 0; }
 .awards small { font-size: var(--text-xs); color: var(--text-muted); }
