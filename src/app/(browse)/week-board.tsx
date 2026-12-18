@@ -5,8 +5,8 @@ import { getActiveAd, getWeekBoard } from "@/lib/promo";
 import { CURRENCY } from "@/lib/pricing";
 import { getPricing } from "@/lib/plans";
 import { TAGS } from "@/lib/cache-tags";
-import { currentWeek, shiftWeek, weekDates, weekEndsAt, weekLabel } from "@/lib/weeks";
-import { formatCountdown, formatMoney, msUntil } from "@/lib/format";
+import { currentWeek, shiftWeek, weekDates, weekEndsAt, weekLabel, weekRange } from "@/lib/weeks";
+import { formatCountdown, formatMoney, msUntil, todayUTC } from "@/lib/format";
 import { env } from "@/lib/env";
 import { AskAi } from "@/components/ask-ai";
 import { NewsletterForm } from "@/components/newsletter-form";
@@ -14,6 +14,7 @@ import { EmptyState, ProductCard } from "@/components/product-card";
 import { ProductLogo } from "@/components/product-logo";
 import { Countdown } from "@/components/countdown";
 import { Icon } from "@/components/icon";
+import { DaySky } from "@/components/day-sky";
 import { JsonLd } from "@/components/json-ld";
 import { GuestOnly } from "@/components/viewer";
 import styles from "./page.module.css";
@@ -52,6 +53,7 @@ export async function WeekBoard({ week: requested }: { week?: string }) {
   // First paint of the countdown; it is cached with the board (≤1 min old) and goes live on hydration.
   const closesIn = formatCountdown(msUntil(ends), true);
   const site = env.NEXT_PUBLIC_SITE_URL;
+  const pulse = weekPulse(week, board);
 
   const sponsored = feedAd ? (
     <a href={`/go/${feedAd.slug}?ad=1`} target="_blank" rel="noopener sponsored" className={styles.promo} data-live data-imp={feedAd.id} data-imp-ad>
@@ -80,23 +82,32 @@ export async function WeekBoard({ week: requested }: { week?: string }) {
 
 
       <header className={styles.scoreboard}>
-        <div className={styles.weekBadge} aria-hidden>
-          <small>Week</small>
-          <span>{week.slice(-2)}</span>
-        </div>
-        <div className={styles.headline}>
-          <h1>{isCurrent ? "The board is live" : `The ${weekLabel(week)} board`}</h1>
-          <p className="muted">
-            {weekDates(week)} · {board.length} {board.length === 1 ? "launch" : "launches"}
-            {isCurrent && <> · closes in <strong><Countdown to={ends} initial={closesIn} compact /></strong></>}
+        <DaySky />
+        <div className={styles.heroText}>
+          <p className={styles.kicker}>
+            {isCurrent && <span className={styles.live} aria-hidden="true" />}
+            <span>{isCurrent ? "Launch window open" : "Mission log"} · Week {week.slice(-2)}</span>
           </p>
-          <nav className={styles.stepper} aria-label="Choose week">
-            <Link href={`/week/${shiftWeek(week, -1)}`} scroll={false} aria-label="Previous week"><Icon name="arrowRight" size={14} style={{ transform: "rotate(180deg)" }} /></Link>
-            {isCurrent ? <span aria-disabled="true"><Icon name="arrowRight" size={14} /></span> : <Link href={shiftWeek(week, 1) === now ? "/" : `/week/${shiftWeek(week, 1)}`} scroll={false} aria-label="Next week"><Icon name="arrowRight" size={14} /></Link>}
-            {!isCurrent && <Link href="/" className={styles.today}>Back to this week</Link>}
-          </nav>
+          <h1>{isCurrent ? "The board is live" : `The ${weekLabel(week)} board`}</h1>
+          <p className={styles.lede}>
+            {weekDates(week)}
+            {isCurrent && <> · closes in <strong className={styles.clock}><Countdown to={ends} initial={closesIn} compact /></strong></>}
+          </p>
+          <dl className={styles.heroStats}>
+            <div><dt>Launches</dt><dd>{board.length}</dd></div>
+            <div><dt>Upvotes</dt><dd>{pulse.votes.toLocaleString("en")}</dd></div>
+            <div><dt>{isCurrent ? "Spots open" : "Top score"}</dt><dd>{isCurrent ? openSpots.length : (board[0]?.upvote_count ?? 0)}</dd></div>
+          </dl>
+          <div className={styles.heroCta}>
+            <Link href="/submit" className={styles.heroPrimary}><Icon name="rocket" size={16} />Submit your product</Link>
+            <nav className={styles.stepper} aria-label="Choose week">
+              <Link href={`/week/${shiftWeek(week, -1)}`} scroll={false} aria-label="Previous week"><Icon name="arrowRight" size={14} style={{ transform: "rotate(180deg)" }} /></Link>
+              {isCurrent ? <span aria-disabled="true"><Icon name="arrowRight" size={14} /></span> : <Link href={shiftWeek(week, 1) === now ? "/" : `/week/${shiftWeek(week, 1)}`} scroll={false} aria-label="Next week"><Icon name="arrowRight" size={14} /></Link>}
+              {!isCurrent && <Link href="/" className={styles.today}>Back to this week</Link>}
+            </nav>
+          </div>
         </div>
-        <Link href="/submit" className="btn btn-primary"><Icon name="plus" size={16} />Submit</Link>
+        <FlightPath pulse={pulse} progress={isCurrent ? 1 - msUntil(ends) / (7 * 86_400_000) : 1} />
       </header>
 
       <section className={styles.board} aria-label="Launch board">
@@ -175,3 +186,64 @@ export async function WeekBoard({ week: requested }: { week?: string }) {
     </>
   );
 }
+
+const DAY_NAMES = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+type Pulse = { days: { date: string; name: string; launches: number; votes: number; state: "past" | "today" | "ahead" }[]; votes: number; busiest: number };
+
+/** Launches and upvotes per day of the week, from the board we already loaded (no extra query). */
+function weekPulse(week: string, board: { launch_date: string | null; upvote_count: number }[]): Pulse {
+  const [from] = weekRange(week);
+  const today = todayUTC();
+  const start = new Date(`${from}T00:00:00Z`);
+  const days = DAY_NAMES.map((name, i) => {
+    const d = new Date(start);
+    d.setUTCDate(start.getUTCDate() + i);
+    const date = d.toISOString().slice(0, 10);
+    const state: Pulse["days"][number]["state"] = date < today ? "past" : date === today ? "today" : "ahead";
+    return { date, name, launches: 0, votes: 0, state };
+  });
+  let votes = 0;
+  for (const p of board) {
+    votes += p.upvote_count;
+    const day = days.find((d) => d.date === p.launch_date);
+    if (day) { day.launches += 1; day.votes += p.upvote_count; }
+  }
+  return { days, votes, busiest: Math.max(1, ...days.map((d) => d.launches)) };
+}
+
+/** The week as a climb: Monday on the pad, Sunday in orbit. Each day is a stage (bigger = more launches), the rocket sits where the week is now. */
+function FlightPath({ pulse, progress }: { pulse: Pulse; progress: number }) {
+  const W = 320, H = 190, X0 = 24, X1 = 296, Y0 = 158, RISE = 128;
+  const at = (t: number) => ({ x: X0 + (X1 - X0) * t, y: Y0 - RISE * t * t });
+  const t = Math.min(1, Math.max(0, progress));
+  const r = at(t);
+  const angle = (Math.atan2(-2 * RISE * t, X1 - X0) * 180) / Math.PI + 90;
+  const path = Array.from({ length: 41 }, (_, i) => at(i / 40)).map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const flown = Array.from({ length: 41 }, (_, i) => at((i / 40) * t)).map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  return (
+    <figure className={styles.flight}>
+      <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
+        <path d={path} className={styles.track} />
+        <path d={flown} className={styles.trail} />
+        {pulse.days.map((d, i) => {
+          const p = at(i / 6);
+          return (
+            <g key={d.date} data-state={d.state} className={styles.stage}>
+              <circle cx={p.x} cy={p.y} r={4 + (8 * d.launches) / pulse.busiest} />
+              <text x={p.x} y={p.y + 24} textAnchor="middle">{d.name}</text>
+              {d.launches > 0 && <text x={p.x} y={p.y - 14} textAnchor="middle" className={styles.count}>{d.launches}</text>}
+            </g>
+          );
+        })}
+        <g transform={`translate(${r.x} ${r.y}) rotate(${angle.toFixed(1)})`} className={styles.rocket}>
+          <path d="M0 -15 C6 -9 7 0 5 7 L-5 7 C-7 0 -6 -9 0 -15Z" />
+          <path d="M-5 2 L-10 9 L-5 7Z M5 2 L10 9 L5 7Z" />
+          <circle cx="0" cy="-5" r="2.2" className={styles.window} />
+          <path d="M-3 9 L0 18 L3 9Z" className={styles.flame} />
+        </g>
+      </svg>
+      <figcaption>Launches per day · rocket = now</figcaption>
+    </figure>
+  );
+}
+

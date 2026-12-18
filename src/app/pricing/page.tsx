@@ -13,6 +13,7 @@ import { Icon, type IconName } from "@/components/icon";
 import { JsonLd } from "@/components/json-ld";
 import { AdPurchase, PremiumPurchase, PurchaseSkeleton } from "./purchase-slots";
 import { BookLink } from "./book-link";
+import { DaySky } from "@/components/day-sky";
 import styles from "./pricing.module.css";
 
 
@@ -89,6 +90,12 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
       />
 
       <header className={styles.hero}>
+        <DaySky />
+        <Altitude stops={[
+          ["Free launch", requirePlan ? "—" : formatMoney(0, CURRENCY)],
+          [premium.name, formatMoney(premium.price, CURRENCY)],
+          ["Weekly ad", formatMoney(Math.min(...AD_PLACEMENTS.map((k) => ads[k].price)), CURRENCY)],
+        ]} />
         <span className={styles.eyebrow}><Icon name="sparkles" size={14} />Simple, one-time pricing</span>
         <h1>Launch once. Get discovered on launch day and found long after.</h1>
         <p className="muted">
@@ -317,3 +324,29 @@ const WHY: { title: string; body: string; icon: IconName }[] = [
   { title: "Real makers, real feedback", body: "Upvotes, reviews and discussion from people who build products.", icon: "users" },
   { title: "Yours forever", body: "No renewals. Your page and everything you paid for stay put.", icon: "infinity" },
 ];
+
+/** Pricing's own hero picture: a rocket climbing past three altitude marks, one per way to launch. Decorative. */
+function Altitude({ stops }: { stops: [string, string][] }) {
+  return (
+    <svg className={styles.altitude} viewBox="0 0 170 300" aria-hidden="true">
+      <path d="M40 290 C 40 200, 60 130, 52 30" className={styles.altTrail} />
+      {stops.map(([name, price], i) => {
+        const y = 250 - i * 95;
+        return (
+          <g key={name} className={styles.altStop}>
+            <line x1="20" x2="62" y1={y} y2={y} />
+            <circle cx={i === 0 ? 40 : i === 1 ? 47 : 53} cy={y} r="4" />
+            <text x="72" y={y - 2}>{name}</text>
+            <text x="72" y={y + 13} className={styles.altPrice}>{price}</text>
+          </g>
+        );
+      })}
+      <g transform="translate(52 22)" className={styles.altRocket}>
+        <path d="M0 -15 C6 -9 7 0 5 7 L-5 7 C-7 0 -6 -9 0 -15Z" />
+        <path d="M-5 2 L-10 9 L-5 7Z M5 2 L10 9 L5 7Z" />
+        <circle cx="0" cy="-5" r="2.2" className={styles.altWindow} />
+        <path d="M-3 9 L0 18 L3 9Z" className={styles.altFlame} />
+      </g>
+    </svg>
+  );
+}

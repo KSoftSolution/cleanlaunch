@@ -4,9 +4,11 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getProfileRole } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
+import type { AdminDirectoryPlan, GrowthTarget, ItemStatus, OrderStatus, TaskKind, TaskStatus } from "@/lib/directory-service";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { currentWeek } from "@/lib/weeks";
 import type { PayMethod } from "@/lib/pricing";
+import { DIRECTORY_COLUMNS, type AdminDirectory } from "@/lib/directories";
 import type { ProductStatus, UserRole } from "@/lib/types";
 
 /** Gate for every admin page/action. 404 (not 403) so the console's existence isn't revealed. */
@@ -270,4 +272,72 @@ export async function getBookedAdWeeks() {
   const { data, error } = await supabase.from("ad_slots").select("placement, iso_week").gte("iso_week", currentWeek());
   if (error) throw error;
   return (data ?? []).map((s) => `${s.placement}:${s.iso_week}`);
+}
+
+/** Every directory (hidden ones too) with how many makers track it. RLS: admins read all rows. */
+export async function getAdminDirectories(): Promise<{ rows: AdminDirectory[]; missing: boolean }> {
+  const supabase = await createClient();
+  const query = (columns: string) =>
+    supabase
+      .from("directories")
+      .select(`${columns}, is_active, sort_order, updated_at, directory_submissions(count)`)
+      .order("sort_order", { ascending: true })
+      .order("name", { ascending: true })
+      .limit(1000);
+  let { data, error } = await query(DIRECTORY_COLUMNS);
+  // Before migration 0023 there is no link_type column: still list the directories.
+  if (error?.code === "42703") ({ data, error } = await query(DIRECTORY_COLUMNS.replace(", link_type", "")));
+  if (error) {
+    const missing = error.code === "42P01" || error.code === "PGRST205";
+    if (!missing) console.error("[admin.directories]", error.code, error.message);
+    return { rows: [], missing };
+  }
+  type Row = Omit<AdminDirectory, "submissions"> & { directory_submissions: { count: number }[] | null };
+  const rows = ((data ?? []) as unknown as Row[]).map(({ directory_submissions, ...d }) => ({
+    ...d,
+    link_type: d.link_type ?? null,
+    submissions: directory_submissions?.[0]?.count ?? 0,
+  }));
+  return { rows, missing: false };
+}
+
+export type AdminOrderTask = { id: string; kind: TaskKind; label: string; status: TaskStatus; result_url: string | null; link_type: "dofollow" | "nofollow" | null };
+export type AdminDirectoryOrder = {
+  id: string; user_id: string; plan_name: string; directory_count: number; social_count: number; backlink_count: number; delivery_days: number;
+  amount_cents: number; currency: string; status: OrderStatus; product_name: string; product_url: string; tagline: string; description: string;
+  contact_email: string; notes: string | null; admin_note: string | null; paid_at: string | null; created_at: string;
+  directory_order_items: { directory_id: string; status: ItemStatus; listing_url: string | null; directories: { name: string; url: string } | null }[];
+  directory_order_tasks: AdminOrderTask[];
+};
+
+const ORDER_BASE = "*, directory_order_items(directory_id, status, listing_url, directories(name, url))";
+
+/**
+ * Packages, paid orders and social/backlink sources for /admin/directories/orders (RLS: admins read all).
+ * `missing` = migration 0026 not run; `v1` = 0026 without 0027 (no social/backlink parts yet).
+ */
+export async function getAdminDirectoryService() {
+  const supabase = await createClient();
+  const orders = (withTasks: boolean) =>
+    supabase.from("directory_orders")
+      .select(withTasks ? `${ORDER_BASE}, directory_order_tasks(id, kind, label, status, result_url, link_type)` : ORDER_BASE)
+      .not("status", "in", "(pending,failed)")
+      .order("paid_at", { ascending: false, nullsFirst: false })
+      .limit(100);
+  const [plans, targets, first] = await Promise.all([
+    supabase.from("directory_plans").select("*").order("sort_order").order("price_cents"),
+    supabase.from("growth_targets").select("id, kind, name, url, note, is_active, sort_order").order("kind").order("sort_order").order("name"),
+    orders(true),
+  ]);
+  const v1 = Boolean(targets.error);
+  const list = first.error && v1 ? await orders(false) : first;
+  if (plans.error) console.error("[admin.directory-plans]", plans.error.code, plans.error.message);
+  if (list.error) console.error("[admin.directory-orders]", list.error.code, list.error.message);
+  return {
+    missing: plans.error?.code === "42P01" || plans.error?.code === "PGRST205",
+    v1,
+    plans: ((plans.data ?? []) as AdminDirectoryPlan[]).map((p) => ({ ...p, social_count: p.social_count ?? 0, backlink_count: p.backlink_count ?? 0 })),
+    targets: (targets.data ?? []) as GrowthTarget[],
+    orders: ((list.data ?? []) as unknown as AdminDirectoryOrder[]).map((o) => ({ ...o, social_count: o.social_count ?? 0, backlink_count: o.backlink_count ?? 0, directory_order_tasks: o.directory_order_tasks ?? [] })),
+  };
 }

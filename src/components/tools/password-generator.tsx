@@ -44,8 +44,12 @@ export default function PasswordGenerator() {
     return () => clearTimeout(t);
   }, []);
 
-  const active = (Object.keys(on) as SetName[]).filter((k) => on[k]);
-  const result = useMemo(() => (seed && active.length ? make(Math.max(length, active.length), active, clean) : null), [seed, length, clean, active.join(",")]); // eslint-disable-line react-hooks/exhaustive-deps
+  // A string key, so a new password is made only when the chosen sets change, not on every render.
+  const activeKey = (Object.keys(on) as SetName[]).filter((k) => on[k]).join(",");
+  const result = useMemo(() => {
+    const active = activeKey ? (activeKey.split(",") as SetName[]) : [];
+    return seed && active.length ? make(Math.max(length, active.length), active, clean) : null;
+  }, [seed, length, clean, activeKey]);
   const strength = !result ? "" : result.bits < 50 ? "Weak" : result.bits < 70 ? "Fair" : result.bits < 100 ? "Strong" : "Very strong";
 
   return (
@@ -68,7 +72,7 @@ export default function PasswordGenerator() {
             <span><strong>Skip look-alike characters</strong><small>Leaves out O, 0, I, l and 1</small></span>
           </label>
         </fieldset>
-        <button type="button" className="btn btn-primary" onClick={() => setSeed((s) => s + 1)} disabled={!active.length}>Generate another</button>
+        <button type="button" className="btn btn-primary" onClick={() => setSeed((s) => s + 1)} disabled={!activeKey}>Generate another</button>
       </div>
       {result ? (
         <>
@@ -76,7 +80,7 @@ export default function PasswordGenerator() {
           <p className={styles.note}>{strength} · about {result.bits} bits. It was made in your browser with secure random numbers, and we never see it.</p>
         </>
       ) : (
-        <p className={`panel ${styles.empty}`}>{active.length ? "Making your password…" : "Pick at least one kind of character."}</p>
+        <p className={`panel ${styles.empty}`}>{activeKey ? "Making your password…" : "Pick at least one kind of character."}</p>
       )}
     </>
   );

@@ -5,9 +5,10 @@
  *   ads     → active sponsor slots                         (payments)
  *   pricing → plans table                                  (admin pricing edits)
  *   settings → site_settings (listing policy)              (admin settings edits)
+ *   directories → startup directories list                 (admin directory edits)
  * Admin moderation calls revalidatePath("/", "layout"), which clears all of them.
  */
-export const TAGS = { board: "board", catalog: "catalog", ads: "ads", pricing: "pricing", settings: "settings" } as const;
+export const TAGS = { board: "board", catalog: "catalog", ads: "ads", pricing: "pricing", settings: "settings", directories: "directories", directoryPlans: "directory-plans" } as const;
 
 /** Background-refresh safety nets live in next.config.ts cacheLife profiles: board (1 min), catalog (5 min); pricing and settings use "hours". */
 

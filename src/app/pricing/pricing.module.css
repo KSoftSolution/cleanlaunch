@@ -1,14 +1,49 @@
 .page { display: grid; gap: var(--space-12); padding-block: var(--space-12) var(--space-16); }
 
-/* Hero: centered, soft amber glow over a faint dot grid. Pure CSS, no images. */
+/* Hero: centered, under the same sky as the other heroes. Day = morning sky with sun and clouds (DaySky);
+   night = the starry scene from /tools and /directories. Its own picture: a rocket climbing past the three prices. */
 .hero {
   position: relative; isolation: isolate; display: grid; justify-items: center; gap: var(--space-4); text-align: center;
-  padding: clamp(var(--space-12), 7vw, 96px) var(--space-6); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: clamp(var(--space-12), 7vw, 96px) clamp(var(--space-6), 16%, 200px); border: 1px solid #efe4d0; border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, #e3eefa 0%, #f3f1ea 45%, #fff6e6 80%, #fff1dc 100%);
+  color: #1c1917; overflow: hidden;
+}
+:global(:root[data-theme="dark"]) .hero {
+  border-color: transparent; color: #fff;
   background:
-    radial-gradient(60% 70% at 50% 0%, color-mix(in srgb, #f59e0b 16%, transparent), transparent 70%),
-    radial-gradient(color-mix(in srgb, var(--text) 9%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
-    var(--surface);
-  overflow: hidden;
+    radial-gradient(1px 1px at 8% 14%, #fff, transparent), radial-gradient(1.5px 1.5px at 44% 8%, #cfc8ee, transparent),
+    radial-gradient(1px 1px at 62% 88%, #fff, transparent), radial-gradient(1px 1px at 26% 80%, #cfc8ee, transparent),
+    radial-gradient(1px 1px at 92% 18%, #fff, transparent), radial-gradient(1px 1px at 76% 46%, #fff, transparent),
+    radial-gradient(90% 80% at 50% 0%, #2a1c6b, transparent 70%),
+    linear-gradient(160deg, #0d0a22, #1b1446);
+}
+:global(:root[data-theme="dark"]) .hero > p { color: #cfc8ee; }
+:global(:root[data-theme="dark"]) .assure { color: #cfc8ee; }
+:global(:root[data-theme="dark"]) .assure svg { color: #c6ff3d; }
+:global(:root[data-theme="dark"]) .eyebrow { border-color: rgb(198 255 61 / 0.35); background: rgb(198 255 61 / 0.08); color: #c6ff3d; }
+:global(:root[data-theme="dark"]) .hero :global(.btn-ghost) { border-color: rgb(255 255 255 / 0.25); color: #fff; }
+
+.altitude { position: absolute; left: clamp(12px, 3%, 40px); bottom: 24px; z-index: -1; width: 150px; height: auto; }
+.altTrail { fill: none; stroke: #f97316; stroke-width: 2.5; stroke-dasharray: 2 6; stroke-linecap: round; }
+.altStop line { stroke: rgb(120 90 40 / 0.3); stroke-width: 1; }
+.altStop circle { fill: #fffaf0; stroke: #f97316; stroke-width: 2; }
+.altStop text { font: 700 9px var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; fill: #7c7268; }
+.altStop .altPrice { font-size: 12px; fill: #1c1917; }
+.altRocket path { fill: #fff; stroke: #1c1917; stroke-width: 0.8; }
+.altRocket .altWindow { fill: #5b3df5; }
+.altRocket .altFlame { fill: #ffb547; stroke: none; transform-origin: 0 9px; animation: altFlame 0.35s ease-in-out infinite alternate; }
+@keyframes altFlame { to { transform: scaleY(0.6); } }
+:global(:root[data-theme="dark"]) .altTrail { stroke: #7a5cff; }
+:global(:root[data-theme="dark"]) .altStop line { stroke: rgb(255 255 255 / 0.2); }
+:global(:root[data-theme="dark"]) .altStop circle { fill: #1b1446; stroke: #a99cff; }
+:global(:root[data-theme="dark"]) .altStop text { fill: #a59fc4; }
+:global(:root[data-theme="dark"]) .altStop .altPrice { fill: #fff; }
+:global(:root[data-theme="dark"]) .altRocket path { fill: #f7f6f2; stroke: none; }
+:global(:root[data-theme="dark"]) .altRocket .altWindow { fill: #7a5cff; }
+@media (prefers-reduced-motion: reduce) { .altRocket .altFlame { animation: none; } }
+@media (max-width: 900px) {
+  .hero { padding-inline: var(--space-6); }
+  .altitude { display: none; }
 }
 .hero h1 { max-width: 22ch; font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); font-weight: 850; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
 .hero > p { max-width: 58ch; font-size: var(--text-lg); text-wrap: pretty; }

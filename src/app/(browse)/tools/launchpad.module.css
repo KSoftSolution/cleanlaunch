@@ -20,3 +20,12 @@
 .notes .badText { fill: #ff8d8d; }
 @keyframes blink { 50% { opacity: 0.2; } }
 @keyframes puff { 50% { scale: 1.25; } }
+
+/* Day: same rocket; the tower, wires and notes darken so they read on the cream sky. */
+:global(:root:not([data-theme="dark"])) .tower, :global(:root:not([data-theme="dark"])) .arm { stroke: #8a7f73; }
+:global(:root:not([data-theme="dark"])) .wire { stroke: #16a34a; }
+:global(:root:not([data-theme="dark"])) .ok { fill: #16a34a; }
+:global(:root:not([data-theme="dark"])) .notes text { fill: #15803d; }
+:global(:root:not([data-theme="dark"])) .notes .badText { fill: #dc2626; }
+:global(:root:not([data-theme="dark"])) .steam { fill: #e7ded1; }
+:global(:root:not([data-theme="dark"])) .body { stroke: #d6d2e6; stroke-width: 1.5; }

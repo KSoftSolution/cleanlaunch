@@ -1,5 +1,5 @@
-import { PageSkeleton } from "@/components/skeleton";
+import { RocketLoader } from "@/components/rocket-loader";
 
 export default function Loading() {
-  return <PageSkeleton inShell tiles={0} cards={3} />;
+  return <RocketLoader label="Loading" />;
 }

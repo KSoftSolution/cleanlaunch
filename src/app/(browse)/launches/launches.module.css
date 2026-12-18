@@ -1,0 +1,94 @@
+/* All launches hero: always a night scene in both themes, like /tools and /directories (colours fixed on purpose).
+   Its picture is unique to this page: a podium of the top 3 under orbit rings. */
+.head {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) 244px; align-items: end; gap: var(--space-4);
+  padding: var(--space-6); overflow: hidden; border-radius: var(--radius-lg); color: #fff;
+  background:
+    repeating-radial-gradient(circle at 100% 100%, transparent 0 46px, rgb(169 156 255 / 0.09) 46px 47px),
+    radial-gradient(1px 1px at 10% 16%, #fff, transparent), radial-gradient(1.5px 1.5px at 48% 10%, #cfc8ee, transparent),
+    radial-gradient(1px 1px at 30% 86%, #cfc8ee, transparent), radial-gradient(1px 1px at 66% 30%, #fff, transparent),
+    radial-gradient(110% 90% at 100% 100%, #2a1c6b, transparent 70%),
+    linear-gradient(160deg, #0d0a22, #1b1446);
+}
+.head :focus-visible { outline: 2px solid #c6ff3d; outline-offset: 2px; }
+.intro { display: grid; gap: var(--space-3); min-width: 0; }
+.intro > p { max-width: 46ch; }
+.kicker { font: 700 var(--text-xs) / 1.3 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #c6ff3d; }
+.intro h1 { font-size: clamp(1.9rem, 1.2rem + 1.6vw, 2.6rem); font-weight: 850; line-height: 1.02; letter-spacing: -0.045em; text-wrap: balance; }
+.lede { color: #cfc8ee; text-wrap: pretty; }
+
+.mix { display: grid; gap: var(--space-3); max-width: 420px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); max-width: 400px; margin: 0; }
+.stats div { flex: 1; display: grid; gap: 2px; min-width: 0; padding: var(--space-2) var(--space-3); border: 1px solid rgb(255 255 255 / 0.1); border-radius: var(--radius-sm); background: rgb(255 255 255 / 0.04); }
+.stats dt { order: 2; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 600 9px var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: #a59fc4; }
+.stats dd { margin: 0; font: 800 var(--text-xl) / 1.1 var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.bar { display: flex; gap: 3px; height: 10px; border-radius: 999px; overflow: hidden; }
+.bar i { flex-basis: 0; min-width: 6px; }
+.bar i[data-i="0"], .legend li[data-i="0"]::before { background: #c6ff3d; }
+.bar i[data-i="1"], .legend li[data-i="1"]::before { background: #a99cff; }
+.bar i[data-i="2"], .legend li[data-i="2"]::before { background: #7a5cff; }
+.bar i[data-i="3"], .legend li[data-i="3"]::before { background: #5ad1e6; }
+.bar i[data-i="4"], .legend li[data-i="4"]::before { background: #ffb547; }
+.bar i[data-i="5"], .legend li[data-i="5"]::before { background: rgb(255 255 255 / 0.25); }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding: 0; margin: 0; list-style: none; font-size: var(--text-xs); font-weight: 600; color: #e6e1ff; }
+.legend li { display: inline-flex; align-items: center; gap: 6px; }
+.legend li::before { content: ""; width: 8px; height: 8px; border-radius: 3px; }
+.legend span { color: #a59fc4; }
+
+.cta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
+.primary { display: inline-flex; align-items: center; min-height: 42px; padding: 0 var(--space-4); border-radius: 8px; background: #c6ff3d; color: #1c1917; font-size: var(--text-sm); font-weight: 750; }
+.primary:hover { filter: brightness(0.94); }
+.ghost { font-size: var(--text-sm); font-weight: 600; color: #cfc8ee; text-decoration: underline; text-underline-offset: 3px; }
+.ghost:hover { color: #fff; }
+
+.fame { display: grid; gap: var(--space-2); margin: 0; }
+.fame figcaption { font: 600 10px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #a59fc4; text-align: center; }
+.podium { display: flex; align-items: flex-end; gap: var(--space-2); padding: 0; margin: 0; list-style: none; border-bottom: 2px solid rgb(255 255 255 / 0.16); }
+.podium a { display: grid; justify-items: center; gap: 6px; width: 76px; color: #fff; transition: transform 0.15s; }
+.podium a:hover { transform: translateY(-3px); }
+.name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-xs); font-weight: 700; }
+.step {
+  display: grid; place-items: center; align-content: center; width: 100%; height: 60px; line-height: 1.15;
+  border: 1px solid rgb(255 255 255 / 0.12); border-bottom: 0; border-radius: 10px 10px 0 0;
+  background: linear-gradient(to bottom, rgb(169 156 255 / 0.25), rgb(169 156 255 / 0.04));
+}
+.step b { font: 850 var(--text-xl) var(--font-mono); color: #cfc8ee; }
+.step small { font: 600 10px var(--font-mono); color: #a59fc4; font-variant-numeric: tabular-nums; }
+li[data-place="1"] .step { height: 80px; border-color: rgb(198 255 61 / 0.45); background: linear-gradient(to bottom, rgb(198 255 61 / 0.3), rgb(198 255 61 / 0.04)); box-shadow: 0 -8px 30px rgb(198 255 61 / 0.15); }
+li[data-place="1"] .step b { color: #c6ff3d; }
+li[data-place="3"] .step { height: 40px; }
+
+/* Day: the morning sky (sun and clouds come from DaySky), dark ink, purple accent. */
+:global(:root:not([data-theme="dark"])) .head { color: #1c1917; border: 1px solid #efe4d0; background: linear-gradient(180deg, #e3eefa 0%, #f3f1ea 45%, #fff6e6 80%, #fff1dc 100%); }
+:global(:root:not([data-theme="dark"])) .head :focus-visible { outline-color: #5b3df5; }
+:global(:root:not([data-theme="dark"])) .kicker { color: #c2410c; }
+:global(:root:not([data-theme="dark"])) .lede,
+:global(:root:not([data-theme="dark"])) .ghost { color: #57534e; }
+:global(:root:not([data-theme="dark"])) .ghost:hover { color: #1c1917; }
+:global(:root:not([data-theme="dark"])) .stats div { border-color: rgb(120 90 40 / 0.14); background: rgb(255 255 255 / 0.7); }
+:global(:root:not([data-theme="dark"])) .stats dt,
+:global(:root:not([data-theme="dark"])) .legend span,
+:global(:root:not([data-theme="dark"])) .fame figcaption,
+:global(:root:not([data-theme="dark"])) .step small { color: #7c7268; }
+:global(:root:not([data-theme="dark"])) .legend { color: #292524; }
+:global(:root:not([data-theme="dark"])) .bar i[data-i="0"], :global(:root:not([data-theme="dark"])) .legend li[data-i="0"]::before { background: #5b3df5; }
+:global(:root:not([data-theme="dark"])) .bar i[data-i="1"], :global(:root:not([data-theme="dark"])) .legend li[data-i="1"]::before { background: #f97316; }
+:global(:root:not([data-theme="dark"])) .bar i[data-i="2"], :global(:root:not([data-theme="dark"])) .legend li[data-i="2"]::before { background: #0ea5e9; }
+:global(:root:not([data-theme="dark"])) .bar i[data-i="3"], :global(:root:not([data-theme="dark"])) .legend li[data-i="3"]::before { background: #16a34a; }
+:global(:root:not([data-theme="dark"])) .bar i[data-i="4"], :global(:root:not([data-theme="dark"])) .legend li[data-i="4"]::before { background: #eab308; }
+:global(:root:not([data-theme="dark"])) .bar i[data-i="5"], :global(:root:not([data-theme="dark"])) .legend li[data-i="5"]::before { background: rgb(120 90 40 / 0.25); }
+:global(:root:not([data-theme="dark"])) .primary { background: #5b3df5; color: #fff; }
+:global(:root:not([data-theme="dark"])) .podium { border-bottom-color: rgb(120 90 40 / 0.25); }
+:global(:root:not([data-theme="dark"])) .podium a { color: #1c1917; }
+:global(:root:not([data-theme="dark"])) .step { border-color: rgb(120 90 40 / 0.16); background: linear-gradient(to bottom, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.4)); }
+:global(:root:not([data-theme="dark"])) .step b { color: #57534e; }
+:global(:root:not([data-theme="dark"])) li[data-place="1"] .step { border-color: rgb(91 61 245 / 0.35); background: linear-gradient(to bottom, rgb(91 61 245 / 0.18), rgb(255 255 255 / 0.5)); box-shadow: 0 -8px 30px rgb(255 200 80 / 0.35); }
+:global(:root:not([data-theme="dark"])) li[data-place="1"] .step b { color: #5b3df5; }
+
+@media (prefers-reduced-motion: reduce) { .podium a { transition: none; } }
+@media (max-width: 900px) {
+  .head { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); gap: var(--space-4); }
+  .fame { justify-self: center; }
+  .podium a { width: 80px; }
+}

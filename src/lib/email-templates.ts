@@ -278,6 +278,26 @@ export const TEMPLATES = {
       { small: "Payment ID: {{{PAYMENT_ID}}}\nAmount: {{{PRICE}}}\nKeep this email as your receipt." },
     ],
   },
+  "receipt-directory": {
+    name: "Payments · Directory submission receipt", category: "transactional",
+    subject: "Receipt: {{{PLAN}}} for {{{PRODUCT}}}", heading: "Thanks! We'll take it from here",
+    blocks: [
+      { p: "We received {{{PRICE}}} for {{{PLAN}}}: we'll handle {{{COUNT}}} for {{{PRODUCT}}} within {{{DAYS}}} days." },
+      { p: "Every item shows up in your order as we go, with its link. Social profiles are created on your email and handed over to you; we never ask for passwords. Directories review at their own pace and may decline." },
+      btn("Track your order", "ORDER_URL"),
+      { small: "Order ID: {{{ORDER_ID}}}\nAmount: {{{PRICE}}}\nKeep this email as your receipt." },
+    ],
+  },
+  "directory-order-done": {
+    name: "Directories · Order finished", category: "transactional",
+    subject: "Your {{{PLAN}}} order for {{{PRODUCT}}} is done", heading: "All done",
+    blocks: [
+      { p: "We've finished your {{{PLAN}}} order for {{{PRODUCT}}} ({{{COUNT}}}): {{{SUBMITTED}}} directories submitted, {{{LIVE}}} live so far, {{{TASKS_DONE}}} profiles and backlinks done." },
+      { p: "Directories that are still reviewing can take a few more weeks. Your order page lists every one, with links to the live listings." },
+      { html: "{{{NOTE_HTML}}}" },
+      btn("See the report", "ORDER_URL"),
+    ],
+  },
   "ad-starting": {
     name: "Ads · Starting this week", category: "transactional",
     subject: "Your {{{AD_LABEL}}} for {{{PRODUCT}}} is live this week", heading: "Your ad is live",
@@ -338,6 +358,14 @@ export const TEMPLATES = {
       { p: "A maker changed a live listing (no re-review). Please check it's still legit." },
       { p: "{{{CHANGES}}}" },
       btn("Open listing", "PRODUCT_URL"),
+    ],
+  },
+  "admin-directory-order": {
+    name: "Admin · New directory submission order", category: "transactional",
+    subject: "[CleanLaunch] New order: {{{PLAN}}} for {{{PRODUCT}}}", heading: "New submission order",
+    blocks: [
+      { p: "{{{PRODUCT}}} bought {{{PLAN}}} ({{{COUNT}}}, {{{PRICE}}}). Due within {{{DAYS}}} days." },
+      btn("Open orders", "ADMIN_URL"),
     ],
   },
   "admin-payment-attention": {

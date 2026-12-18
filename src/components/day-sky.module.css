@@ -1,0 +1,4 @@
+/* Day sky layer for page heroes. Hidden unless the light theme is on.
+   Static on purpose: animating blurred SVG groups repaints the blur every frame (CPU-heavy on phones). */
+.sky { position: absolute; inset: 0; z-index: -1; display: none; width: 100%; height: 100%; pointer-events: none; }
+:global(:root:not([data-theme="dark"])) .sky { display: block; }

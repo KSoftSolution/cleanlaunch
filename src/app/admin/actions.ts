@@ -14,13 +14,16 @@ import { PLAN_COLUMNS, PRICING_TAG, type PlanRow } from "@/lib/plans";
 import { TAGS } from "@/lib/cache-tags";
 import { formatMoney } from "@/lib/format";
 import { currentWeek, isValidWeek, shiftWeek, weekDates, weekLabel } from "@/lib/weeks";
+import { directorySchema } from "@/lib/directories";
+import { planParts, planSchema as directoryPlanSchema, targetSchema as growthTargetSchema } from "@/lib/directory-service";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
 async function audit(
   supabase: Supabase,
   adminId: string,
-  entry: { action: string; target_type: "product" | "user" | "comment" | "payment" | "plan" | "setting"; target_id: string; target_label?: string; note?: string | null },
+  entry: { action: string; target_type: "product" | "user" | "comment" | "payment" | "plan" | "setting" | "directory" | "directory_plan" | "directory_order" | "growth_target"; target_id: string; target_label?: string; note?: string | null },
 ) {
   const { error } = await supabase.from("admin_actions").insert({ admin_id: adminId, ...entry });
   if (error) console.error("[audit]", error.code, error.message);
@@ -483,4 +486,285 @@ export async function setListingPolicy(formData: FormData) {
   revalidatePath("/admin/pricing");
   revalidatePath("/pricing");
   revalidatePath("/submit");
+}
+
+// ------------------------------------------------------------------ directories
+export type DirectoryState = { ok?: string; error?: string };
+
+function revalidateDirectories(slugs: string[] = []) {
+  updateTag(TAGS.directories); // expire the cached public list now (read-your-own-writes)
+  revalidatePath("/admin/directories");
+  revalidatePath("/directories");
+  for (const slug of slugs) revalidatePath(`/directories/${slug}`);
+}
+
+/** Create a directory, or edit one (with an optimistic lock on updated_at). */
+export async function saveDirectory(_prev: DirectoryState, formData: FormData): Promise<DirectoryState> {
+  const admin = await requireAdmin("/admin/directories");
+  const parsed = directorySchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const { id, ...row } = parsed.data;
+  const updatedAt = formData.get("updated_at");
+
+  const supabase = await createClient(); // RLS: only admins may write directories
+  let before: { slug: string } | null = null;
+  let error;
+  if (id) {
+    ({ data: before } = await supabase.from("directories").select("slug").eq("id", id).maybeSingle());
+    if (!before) return { error: "Directory not found" };
+    const res = await supabase.from("directories").update(row).eq("id", id).eq("updated_at", typeof updatedAt === "string" ? updatedAt : "").select("id");
+    error = res.error;
+    if (!error && !res.data?.length) return { error: "Someone else changed this directory meanwhile. Reload and try again." };
+  } else {
+    ({ error } = await supabase.from("directories").insert(row));
+  }
+  if (error) {
+    console.error("[directory.save]", error.code, error.message);
+    if (error.code === "23505") return { error: "That slug is already used by another directory." };
+    if (error.code === "23514") return { error: "A value is outside the allowed range." };
+    return { error: "Could not save. Please retry." };
+  }
+
+  await audit(supabase, admin.id, { action: id ? "directory.update" : "directory.create", target_type: "directory", target_id: row.slug, target_label: row.name });
+  revalidateDirectories([row.slug, ...(before && before.slug !== row.slug ? [before.slug] : [])]);
+  return { ok: id ? "Saved" : `Added ${row.name}` };
+}
+
+const directoryIdSchema = z.object({ id: z.uuid() });
+
+export async function setDirectoryActive(formData: FormData) {
+  const admin = await requireAdmin("/admin/directories");
+  const parsed = directoryIdSchema.extend({ active: z.enum(["0", "1"]) }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("directories").update({ is_active: parsed.data.active === "1" }).eq("id", parsed.data.id).select("slug, name").maybeSingle();
+  if (error || !data) return console.error("[directory.active]", error?.code, error?.message);
+  await audit(supabase, admin.id, { action: parsed.data.active === "1" ? "directory.show" : "directory.hide", target_type: "directory", target_id: data.slug, target_label: data.name });
+  revalidateDirectories([data.slug]);
+}
+
+/** Deleting also removes every maker's progress on it (FK cascade), so the form asks first. */
+export async function deleteDirectory(formData: FormData) {
+  const admin = await requireAdmin("/admin/directories");
+  const parsed = directoryIdSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("directories").delete().eq("id", parsed.data.id).select("slug, name").maybeSingle();
+  if (error || !data) return console.error("[directory.delete]", error?.code, error?.message);
+  await audit(supabase, admin.id, { action: "directory.delete", target_type: "directory", target_id: data.slug, target_label: data.name });
+  revalidateDirectories([data.slug]);
+}
+
+
+// ---------------------------------------------------------------- "we submit for you" (migration 0026)
+
+export type DirectoryPlanState = { ok?: string; error?: string };
+const ORDERS_PATH = "/admin/directories/orders";
+
+function revalidateDirectoryPlans() {
+  updateTag(TAGS.directoryPlans);
+  revalidatePath("/directories/autosubmit");
+  revalidatePath(ORDERS_PATH);
+}
+
+/** Create or edit a package. Price is typed in rupees, stored in paise. */
+export async function saveDirectoryPlan(_prev: DirectoryPlanState, formData: FormData): Promise<DirectoryPlanState> {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = directoryPlanSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid input" };
+  const { id, price, ...rest } = parsed.data;
+  const row = { ...rest, price_cents: Math.round(price * 100) };
+  const supabase = await createClient(); // RLS: admins only
+  const { error } = id
+    ? await supabase.from("directory_plans").update(row).eq("id", id)
+    : await supabase.from("directory_plans").insert(row);
+  if (error) {
+    console.error("[directory-plan.save]", error.code, error.message);
+    if (error.code === "42703" || error.code === "PGRST204") return { error: "Run migration 0027 to add social profiles and backlinks to packages." };
+    return { error: error.code === "23514" ? "A value is outside the allowed range." : "Could not save. Please retry." };
+  }
+  await audit(supabase, admin.id, { action: id ? "directory_plan.update" : "directory_plan.create", target_type: "directory_plan", target_id: id ?? row.name, target_label: `${row.name} · ${formatMoney(row.price_cents, CURRENCY)}${row.is_active ? "" : " (off)"}` });
+  revalidateDirectoryPlans();
+  return { ok: id ? "Saved" : `Added ${row.name}` };
+}
+
+/** Past orders keep their own snapshot of the plan, so deleting a package never changes them. */
+export async function deleteDirectoryPlan(formData: FormData) {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = z.object({ id: z.uuid() }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("directory_plans").delete().eq("id", parsed.data.id).select("name").maybeSingle();
+  if (error || !data) return console.error("[directory-plan.delete]", error?.code, error?.message);
+  await audit(supabase, admin.id, { action: "directory_plan.delete", target_type: "directory_plan", target_id: parsed.data.id, target_label: data.name });
+  revalidateDirectoryPlans();
+}
+
+const orderUpdateSchema = z.object({
+  id: z.uuid(),
+  status: z.enum(["paid", "in_progress", "done", "refunded"]),
+  admin_note: z.string().trim().max(500).transform((v) => v || null),
+});
+
+/** Order status + the note the maker sees. Marking it done emails the maker their report once. */
+export async function updateDirectoryOrder(formData: FormData) {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = orderUpdateSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const { id, status, admin_note } = parsed.data;
+  const supabase = await createClient();
+  const { data: before } = await supabase.from("directory_orders").select("status").eq("id", id).maybeSingle();
+  if (!before || before.status === "pending" || before.status === "failed") return; // unpaid orders are not editable
+  const { data: order, error } = await supabase
+    .from("directory_orders")
+    .update({ status, admin_note, ...(status === "done" && before.status !== "done" ? { done_at: new Date().toISOString() } : {}) })
+    .eq("id", id)
+    .select("*, directory_order_items(status)")
+    .maybeSingle();
+  if (error || !order) return console.error("[directory-order.update]", error?.code, error?.message);
+  await audit(supabase, admin.id, { action: `directory_order.${status}`, target_type: "directory_order", target_id: id, target_label: order.product_name, note: admin_note });
+
+  if (status === "done" && before.status !== "done") {
+    const items = (order.directory_order_items ?? []) as { status: string }[];
+    const live = items.filter((i) => i.status === "live").length;
+    const submitted = items.filter((i) => i.status === "submitted" || i.status === "live").length;
+    const { data: tasks } = await supabase.from("directory_order_tasks").select("status").eq("order_id", id); // null before migration 0027
+    const tasksDone = (tasks ?? []).filter((t) => t.status === "done").length;
+    const count = planParts({ directory_count: order.directory_count, social_count: order.social_count ?? 0, backlink_count: order.backlink_count ?? 0 }).join(", ");
+    await notifyUser(
+      order.user_id,
+      { kind: "payment", title: `${order.product_name}: order done`, body: `${submitted} directories submitted, ${live} live, ${tasksDone} profiles and backlinks done.`, link: "/directories/autosubmit#orders" },
+      {
+        template: "directory-order-done",
+        vars: { PRODUCT: order.product_name, PLAN: order.plan_name, COUNT: count, SUBMITTED: String(submitted), LIVE: String(live), TASKS_DONE: String(tasksDone), NOTE_HTML: htmlNote("Note from our team:", admin_note), ORDER_URL: "/directories/autosubmit#orders" },
+        key: `dir-done-${id}`,
+      },
+    );
+  }
+  revalidatePath(ORDERS_PATH);
+  revalidatePath("/directories/autosubmit");
+}
+
+const itemSchema = z.object({
+  order_id: z.uuid(),
+  directory_id: z.uuid(),
+  status: z.enum(["queued", "submitted", "live", "rejected"]),
+  listing_url: z.preprocess((v) => (v === "" ? null : v), z.url({ protocol: /^https$/ }).max(500).nullable()),
+});
+
+/**
+ * One directory in an order. Progress is mirrored onto the maker's own directory board (never downgrading a
+ * live entry), so it shows up there too. Writing for another user needs the service key, after requireAdmin.
+ */
+export async function updateDirectoryOrderItem(formData: FormData) {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = itemSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const { order_id, directory_id, status, listing_url } = parsed.data;
+  const supabase = await createClient();
+  const { data: order } = await supabase.from("directory_orders").select("id, user_id, status, product_name").eq("id", order_id).maybeSingle();
+  if (!order || order.status === "pending" || order.status === "failed") return;
+  const { error } = await supabase.from("directory_order_items").update({ status, listing_url }).eq("order_id", order_id).eq("directory_id", directory_id);
+  if (error) return console.error("[directory-order.item]", error.code, error.message);
+  if (order.status === "paid" && status !== "queued") await supabase.from("directory_orders").update({ status: "in_progress" }).eq("id", order_id);
+
+  if (status === "submitted" || status === "live") {
+    const service = createAdminClient();
+    const { data: mine } = await service.from("directory_submissions").select("status").eq("user_id", order.user_id).eq("directory_id", directory_id).maybeSingle();
+    if (!(mine?.status === "live" && status === "submitted")) {
+      const { error: mirrorErr } = await service.from("directory_submissions").upsert(
+        { user_id: order.user_id, directory_id, status, ...(listing_url ? { listing_url } : {}), updated_at: new Date().toISOString() },
+        { onConflict: "user_id,directory_id" },
+      );
+      if (mirrorErr) console.error("[directory-order.mirror]", mirrorErr.code, mirrorErr.message);
+    }
+  }
+  await audit(supabase, admin.id, { action: `directory_order.item_${status}`, target_type: "directory_order", target_id: order_id, target_label: order.product_name });
+  revalidatePath(ORDERS_PATH);
+  revalidatePath("/directories/autosubmit");
+}
+
+/** Add a directory to an order by hand (a swap for a rejected one, or one the queue skipped). */
+export async function addDirectoryOrderItem(formData: FormData) {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = z.object({ order_id: z.uuid(), directory_id: z.uuid() }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("directory_order_items").upsert(parsed.data, { onConflict: "order_id,directory_id", ignoreDuplicates: true });
+  if (error) return console.error("[directory-order.add]", error.code, error.message);
+  await audit(supabase, admin.id, { action: "directory_order.item_add", target_type: "directory_order", target_id: parsed.data.order_id });
+  revalidatePath(ORDERS_PATH);
+}
+
+// Social platforms and backlink sources (migration 0027).
+
+export async function saveGrowthTarget(formData: FormData) {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = growthTargetSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("growth_targets").upsert(parsed.data, { onConflict: "kind,name" });
+  if (error) return console.error("[growth-target.save]", error.code, error.message);
+  await audit(supabase, admin.id, { action: "growth_target.save", target_type: "growth_target", target_id: `${parsed.data.kind}:${parsed.data.name}`, target_label: parsed.data.name });
+  revalidatePath(ORDERS_PATH);
+}
+
+export async function setGrowthTargetActive(formData: FormData) {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = z.object({ id: z.uuid(), active: z.enum(["0", "1"]) }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("growth_targets").update({ is_active: parsed.data.active === "1" }).eq("id", parsed.data.id).select("name").maybeSingle();
+  if (error || !data) return console.error("[growth-target.active]", error?.code, error?.message);
+  await audit(supabase, admin.id, { action: parsed.data.active === "1" ? "growth_target.on" : "growth_target.off", target_type: "growth_target", target_id: parsed.data.id, target_label: data.name });
+  revalidatePath(ORDERS_PATH);
+}
+
+export async function deleteGrowthTarget(formData: FormData) {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = z.object({ id: z.uuid() }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("growth_targets").delete().eq("id", parsed.data.id).select("name").maybeSingle();
+  if (error || !data) return console.error("[growth-target.delete]", error?.code, error?.message);
+  await audit(supabase, admin.id, { action: "growth_target.delete", target_type: "growth_target", target_id: parsed.data.id, target_label: data.name });
+  revalidatePath(ORDERS_PATH);
+}
+
+const taskSchema = z.object({
+  id: z.uuid(),
+  order_id: z.uuid(),
+  label: z.string().trim().min(1).max(80),
+  status: z.enum(["queued", "in_progress", "done", "rejected"]),
+  result_url: z.preprocess((v) => (v === "" ? null : v), z.url({ protocol: /^https$/ }).max(500).nullable()),
+  link_type: z.preprocess((v) => (v === "" ? null : v), z.enum(["dofollow", "nofollow"]).nullable()),
+});
+
+/** One social profile or backlink in an order: its status and the resulting link the maker sees. */
+export async function updateDirectoryOrderTask(formData: FormData) {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = taskSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const { id, order_id, ...row } = parsed.data;
+  const supabase = await createClient();
+  const { data: order } = await supabase.from("directory_orders").select("status, product_name").eq("id", order_id).maybeSingle();
+  if (!order || order.status === "pending" || order.status === "failed") return;
+  const { error } = await supabase.from("directory_order_tasks").update(row).eq("id", id).eq("order_id", order_id);
+  if (error) return console.error("[directory-order.task]", error.code, error.message);
+  if (order.status === "paid" && row.status !== "queued") await supabase.from("directory_orders").update({ status: "in_progress" }).eq("id", order_id);
+  await audit(supabase, admin.id, { action: `directory_order.task_${row.status}`, target_type: "directory_order", target_id: order_id, target_label: `${order.product_name} · ${row.label}` });
+  revalidatePath(ORDERS_PATH);
+  revalidatePath("/directories/autosubmit");
+}
+
+/** Add an extra social profile or backlink to an order (a swap, or a bonus). */
+export async function addDirectoryOrderTask(formData: FormData) {
+  const admin = await requireAdmin(ORDERS_PATH);
+  const parsed = z.object({ order_id: z.uuid(), kind: z.enum(["social", "backlink"]), label: z.string().trim().min(1).max(80) }).safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return;
+  const supabase = await createClient();
+  const { error } = await supabase.from("directory_order_tasks").insert(parsed.data);
+  if (error) return console.error("[directory-order.task-add]", error.code, error.message);
+  await audit(supabase, admin.id, { action: "directory_order.task_add", target_type: "directory_order", target_id: parsed.data.order_id, target_label: parsed.data.label });
+  revalidatePath(ORDERS_PATH);
 }

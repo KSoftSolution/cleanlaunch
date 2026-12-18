@@ -10,7 +10,7 @@
 
 /* Night launch scene. The rocket stands on the address bar, so the scene has no bottom padding. */
 .hero {
-  padding: var(--space-6); border-radius: var(--radius-lg); color: #fff;
+  position: relative; isolation: isolate; overflow: hidden; padding: var(--space-6); border-radius: var(--radius-lg); color: #fff;
   background:
     radial-gradient(1px 1px at 3% 4%, #fff, transparent), radial-gradient(1.5px 1.5px at 44% 4%, #cfc8ee, transparent),
     radial-gradient(1px 1px at 52% 22%, #fff, transparent), radial-gradient(1.5px 1.5px at 93% 14%, #fff, transparent),
@@ -21,6 +21,13 @@
 .scene > div { align-self: center; padding-block: var(--space-2) var(--space-6); }
 .scene h1 { font-size: clamp(2rem, 1.1rem + 2.1vw, 3rem); font-weight: 850; line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; }
 .scene p { margin-top: var(--space-3); color: #cfc8ee; }
+
+/* Day: the morning sky (sun and clouds from DaySky), dark ink; the address bar gets a border to stand off the cream. */
+:global(:root:not([data-theme="dark"])) .hero { color: #1c1917; border: 1px solid #efe4d0; background: linear-gradient(180deg, #e3eefa 0%, #f3f1ea 45%, #fff6e6 80%, #fff1dc 100%); }
+:global(:root:not([data-theme="dark"])) .scene p { color: #57534e; }
+:global(:root:not([data-theme="dark"])) .bar { border: 1px solid #efe4d0; box-shadow: 0 6px 20px rgb(180 130 60 / 0.12); }
+:global(:root:not([data-theme="dark"])) .bar button { background: #5b3df5; color: #fff; }
+:global(:root:not([data-theme="dark"])) .bar:focus-within { box-shadow: 0 0 0 3px rgb(91 61 245 / 0.35); }
 
 .bar { position: relative; display: flex; align-items: center; padding: 5px; border-radius: var(--radius); background: #fff; color: #1c1917; }
 .bar:focus-within { box-shadow: 0 0 0 3px var(--accent); }

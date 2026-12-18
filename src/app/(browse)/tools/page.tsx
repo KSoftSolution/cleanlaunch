@@ -5,6 +5,7 @@ import { TOOL_GROUPS, TOOLS } from "@/lib/tools/registry";
 import { env } from "@/lib/env";
 import { Launchpad } from "./launchpad";
 import { LiftOff, ToolList } from "./tool-list";
+import { DaySky } from "@/components/day-sky";
 import styles from "./tools-page.module.css";
 
 export const metadata: Metadata = {
@@ -26,6 +27,7 @@ export default function ToolsPage() {
         }}
       />
       <header className={styles.hero}>
+        <DaySky />
         <div className={styles.scene}>
           <div>
             <h1>Is your site ready to launch?</h1>

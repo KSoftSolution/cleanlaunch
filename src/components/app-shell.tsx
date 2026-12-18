@@ -50,10 +50,11 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
   const topCats = [...cats].sort((a, b) => b.count - a.count).filter((c) => c.count > 0).slice(0, 6);
 
   const explore: ShellLink[] = [
-    { href: "/", label: "This week", icon: "flame", badge: live.length || undefined },
     { href: "/launches", label: "All launches", icon: "rocket" },
+    { href: "/", label: "This week", icon: "flame", badge: live.length || undefined },
     { href: "/explore", label: "Explore", icon: "compass" },
     { href: "/tools", label: "Free tools", icon: "wrench", section: true },
+    { href: "/directories", label: "Directories", icon: "satellite" },
     { href: "/pricing", label: "Pricing", icon: "tag" },
   ];
 
