@@ -102,8 +102,8 @@ export async function WeekBoard({ week: requested }: { week?: string }) {
             <Link href="/submit" className={styles.heroPrimary}><Icon name="rocket" size={16} />Submit your product</Link>
             <nav className={styles.stepper} aria-label="Choose week">
               <Link href={`/week/${shiftWeek(week, -1)}`} scroll={false} aria-label="Previous week"><Icon name="arrowRight" size={14} style={{ transform: "rotate(180deg)" }} /></Link>
-              {isCurrent ? <span aria-disabled="true"><Icon name="arrowRight" size={14} /></span> : <Link href={shiftWeek(week, 1) === now ? "/" : `/week/${shiftWeek(week, 1)}`} scroll={false} aria-label="Next week"><Icon name="arrowRight" size={14} /></Link>}
-              {!isCurrent && <Link href="/" className={styles.today}>Back to this week</Link>}
+              {isCurrent ? <span aria-disabled="true"><Icon name="arrowRight" size={14} /></span> : <Link href={shiftWeek(week, 1) === now ? "/week" : `/week/${shiftWeek(week, 1)}`} scroll={false} aria-label="Next week"><Icon name="arrowRight" size={14} /></Link>}
+              {!isCurrent && <Link href="/week" className={styles.today}>Back to this week</Link>}
             </nav>
           </div>
         </div>

@@ -27,7 +27,7 @@ export async function LaunchesView({ category }: { category?: string }) {
           {products.length > 0 && <Mix products={products} filtered={Boolean(active)} />}
           <div className={styles.cta}>
             <Link href="/submit" className={styles.primary}>Launch yours</Link>
-            <Link href="/" className={styles.ghost}>See this week&apos;s live board</Link>
+            <Link href="/week" className={styles.ghost}>See this week&apos;s live board</Link>
           </div>
         </div>
         {products.length >= 3 && <Podium products={products} />}

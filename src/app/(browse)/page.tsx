@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { HomeNotices } from "./home-notices";
-import { WeekBoard } from "./week-board";
+import { LaunchesView } from "./launches/launches-view";
 
 export const metadata: Metadata = {
   title: { absolute: "CleanLaunch: launch your product & discover new tools every week" },
@@ -10,9 +10,9 @@ export const metadata: Metadata = {
 };
 
 /**
- * Fully prerendered and served from the CDN. The board is a cached component that refreshes the moment
- * an upvote, approval or ad changes it (tags); per-visitor bits (upvote state, guest-only FAQ, notices)
- * are filled in on the client.
+ * The site opens on All launches. Fully prerendered and served from the CDN: the view is cached and
+ * refreshes through the board tag; one-off notices (?welcome=1, ?newsletter=…) are read on the client.
+ * This week's live board lives at /week.
  */
 export default function HomePage() {
   return (
@@ -20,7 +20,7 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <HomeNotices />
       </Suspense>
-      <WeekBoard />
+      <LaunchesView />
     </>
   );
 }

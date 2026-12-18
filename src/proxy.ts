@@ -11,7 +11,7 @@ export async function proxy(request: NextRequest) {
 /**
  * Pages that used to vary by query string now have their own path, so each one is a separate,
  * cacheable CDN entry: /?week= → /week/<w>, /launches?category= → /launches/<c>,
- * /u/<name>?tab=upvoted → /u/<name>/upvoted. The current or a future week goes to "/".
+ * /u/<name>?tab=upvoted → /u/<name>/upvoted. The current or a future week goes to "/week".
  */
 const SLUGISH = /^[a-z0-9-]{1,60}$/;
 
@@ -30,14 +30,14 @@ function legacyRedirect(request: NextRequest): URL | null {
   } else if (pathname === "/" && searchParams.has("week")) {
     param = "week";
     const w = searchParams.get("week");
-    target = isValidWeek(w) && w < currentWeek() ? `/week/${w}` : "/";
+    target = isValidWeek(w) && w < currentWeek() ? `/week/${w}` : "/week";
   } else if (/^\/p\/[a-z0-9-]{1,80}\/media$/.test(pathname)) {
     // Screenshots moved into the product form (Details step).
     target = pathname.slice(0, -"/media".length) + "/edit";
     step = "media";
   } else if (pathname.startsWith("/week/")) {
     const w = pathname.slice(6);
-    if (isValidWeek(w) && w >= currentWeek()) target = "/";
+    if (isValidWeek(w) && w >= currentWeek()) target = "/week";
   }
   if (!target) return null;
   const url = request.nextUrl.clone();

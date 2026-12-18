@@ -45,7 +45,7 @@ export async function completeOnboarding(_prev: OnboardingState, formData: FormD
       NAME: parsed.data.full_name.split(" ")[0],
       PROFILE_URL: `/u/${parsed.data.username}`,
       SUBMIT_URL: "/submit",
-      BOARD_URL: "/",
+      BOARD_URL: "/week",
     },
     key: `welcome-${user.id}`,
   });

@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: PageProps<"/week/[week]">): P
   };
 }
 
-/** Archive of one past week's board. Same cached component as the home page; the proxy sends the current week to "/". */
+/** Archive of one past week's board. Same cached component as the home page; the proxy sends the current week to "/week". */
 /**
  * The URL param is read inside <Suspense>, so the route's shell (header, rails, this skeleton) is
  * prefetched once and shows instantly on click; the cached content fills in right after.

@@ -4,7 +4,7 @@ import { LaunchesView } from "./launches-view";
 export const metadata: Metadata = {
   title: "Launches",
   description: "Browse the latest startup launches, ranked by the community.",
-  alternates: { canonical: "/launches" },
+  alternates: { canonical: "/" },
 };
 
 export default function LaunchesPage() {
