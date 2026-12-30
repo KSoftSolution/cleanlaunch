@@ -20,7 +20,7 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <HomeNotices />
       </Suspense>
-      <LaunchesView />
+      <LaunchesView home />
     </>
   );
 }

@@ -5,12 +5,13 @@ import { getCategories, getLaunches } from "@/lib/products";
 import { EmptyState, ProductCard, ProductList } from "@/components/product-card";
 import { ProductLogo } from "@/components/product-logo";
 import { PageLd } from "@/components/json-ld";
+import { Astronaut } from "@/components/astronaut";
 import { DaySky } from "@/components/day-sky";
 import type { ProductCardData } from "@/lib/types";
 import styles from "./launches.module.css";
 
 /** All launches, or one category's, ranked. Cached for every visitor; upvotes and approvals refresh it via the board tag. */
-export async function LaunchesView({ category }: { category?: string }) {
+export async function LaunchesView({ category, home }: { category?: string; home?: boolean }) {
   "use cache";
   cacheTag(TAGS.board, TAGS.catalog);
   cacheLife("board");
@@ -29,16 +30,24 @@ export async function LaunchesView({ category }: { category?: string }) {
       <header className={styles.head}>
         <DaySky />
         <div className={styles.intro}>
-          <p className={styles.kicker}>{active ? `Category · ${active.name}` : "Launch archive · every mission"}</p>
-          <h1>{active ? `${active.name} launches` : "All launches"}</h1>
-          <p className={styles.lede}>Fresh products from makers around the world. Premium launches first, then ranked by upvotes.</p>
+          <p className={styles.kicker}>{home ? "Every founder is an astronaut" : active ? `Category · ${active.name}` : "Launch archive · every mission"}</p>
+          <h1 data-home={home || undefined}>{home ? "Launch your product. Meet your first users." : active ? `${active.name} launches` : "All launches"}</h1>
+          <p className={styles.lede}>
+            {home
+              ? "We're the launchpad: a weekly board where new software meets real early adopters. Launching is free."
+              : "Fresh products from makers around the world. Premium launches first, then ranked by upvotes."}
+          </p>
           {products.length > 0 && <Mix products={products} filtered={Boolean(active)} />}
           <div className={styles.cta}>
             <Link href="/submit" className={styles.primary}>Launch yours</Link>
             <Link href="/week" className={styles.ghost}>See this week&apos;s live board</Link>
           </div>
         </div>
-        {products.length >= 3 && <Podium products={products} />}
+        <div className={styles.scene}>
+          {/* The founder, clipped to the winning product. No podium, no astronaut. */}
+          {home && products.length >= 3 && <Astronaut tether="winner" className={styles.flyer} />}
+          {products.length >= 3 && <Podium products={products} />}
+        </div>
       </header>
 
       <nav className="chip-row" aria-label="Categories">

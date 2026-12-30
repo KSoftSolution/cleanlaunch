@@ -42,6 +42,9 @@
 .ghost { font-size: var(--text-sm); font-weight: 600; color: #cfc8ee; text-decoration: underline; text-underline-offset: 3px; }
 .ghost:hover { color: #fff; }
 
+.scene { display: grid; justify-items: center; gap: var(--space-4); min-width: 0; }
+.scene .flyer { width: 88px; margin-bottom: 14px; }
+.intro h1[data-home] { font-size: clamp(1.8rem, 1.2rem + 1.2vw, 2.3rem); }
 .fame { display: grid; gap: var(--space-2); margin: 0; }
 .fame figcaption { font: 600 10px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #a59fc4; text-align: center; }
 .podium { display: flex; align-items: flex-end; gap: var(--space-2); padding: 0; margin: 0; list-style: none; border-bottom: 2px solid rgb(255 255 255 / 0.16); }
@@ -89,6 +92,7 @@ li[data-place="3"] .step { height: 40px; }
 @media (prefers-reduced-motion: reduce) { .podium a { transition: none; } }
 @media (max-width: 900px) {
   .head { grid-template-columns: minmax(0, 1fr); padding: var(--space-4); gap: var(--space-4); }
-  .fame { justify-self: center; }
+  .scene { justify-self: center; }
+  .scene .flyer { width: 84px; }
   .podium a { width: 80px; }
 }

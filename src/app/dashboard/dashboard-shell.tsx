@@ -4,7 +4,7 @@ import { requireUser } from "@/lib/auth";
 import { getProfileRole } from "@/lib/products";
 import { getUnreadCount } from "@/lib/dashboard";
 import { createClient } from "@/lib/supabase/server";
-import { initials } from "@/lib/format";
+import { MakerAvatar } from "@/components/maker-avatar";
 import { Icon } from "@/components/icon";
 import { DashboardNav, type NavProduct } from "./dashboard-nav";
 import styles from "@/components/console.module.css";
@@ -29,7 +29,7 @@ export async function DashboardShell({ next, children }: { next: string; childre
     <div className={`container ${styles.shell}`} data-console>
       <aside className={styles.sidebar}>
         <div className={styles.me}>
-          <span className={styles.meAvatar} aria-hidden="true">{initials(profile?.full_name ?? user.email)}</span>
+          <MakerAvatar name={profile?.full_name ?? user.email} src={profile?.avatar_url} size={40} />
           <div>
             <strong className="ugc">{profile?.full_name ?? "Your account"}</strong>
             <span>{user.email}</span>

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { pageOpenGraph } from "@/lib/seo";
 import Link from "next/link";
 import { getSiteSettings } from "@/lib/site-settings";
+import { Astronaut } from "@/components/astronaut";
 import { DaySky } from "@/components/day-sky";
 import { Icon, type IconName } from "@/components/icon";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -73,8 +74,8 @@ export default async function LaunchLandingPage() {
               <span className="sr-only">lift off.</span>
             </h1>
             <p className={styles.lede}>
-              Launchevo is a weekly launch board for makers. Launch for free, reach real early adopters, and get found on
-              Google and in AI answers. Join the waitlist to get early access.
+              Every founder is an astronaut. We&apos;re the launchpad: a weekly launch board where you launch for free, reach
+              real early adopters, and get found on Google and in AI answers. Join the waitlist to get early access.
             </p>
             <Suspense fallback={null}><JoinNotice /></Suspense>
             <Suspense fallback={<div className={styles.formSkeleton} aria-hidden="true" />}>
@@ -86,6 +87,7 @@ export default async function LaunchLandingPage() {
           <div className={styles.stage}>
           <p className={styles.boarded} aria-hidden="true"><b>You&apos;re on board</b><span>See you at liftoff 🚀</span></p>
           <div className={styles.visual}>
+            <div className={styles.founder}><Astronaut tether="tower" /></div>
             <LaunchPad />
             {/* Only true things before launch: no fake numbers. */}
             <div className={`${styles.chip} ${styles.chipA}`} aria-hidden="true"><b>Free</b><span>to launch, forever</span></div>

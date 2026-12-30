@@ -10,7 +10,6 @@ import { env } from "@/lib/env";
 import { Stars } from "@/components/stars";
 import { PRICING_MODELS } from "@/lib/validation/product";
 import { deleteReview } from "@/app/p/[slug]/extras-actions";
-import { initials } from "@/lib/format";
 import { ProductLogo } from "@/components/product-logo";
 import { UpvoteButton } from "@/components/upvote-button";
 import { deleteComment } from "@/app/products/actions";
@@ -358,7 +357,7 @@ export function ProductView({ data, adminSlot }: { data: ProductPageData; adminS
                 const isMaker = c.user_id === product.maker_id;
                 return (
                   <li key={c.id}>
-                    <span className={styles.avatar} aria-hidden="true">{initials(c.author?.full_name)}</span>
+                    <MakerAvatar name={c.author?.full_name} src={c.author?.avatar_url} size={36} />
                     <div className={styles.commentBody}>
                       <div className={styles.commentMeta}>
                         <strong className="ugc">{c.author?.full_name ?? "Anonymous"}</strong>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getUser } from "@/lib/auth";
 import { getMyUpvotedIds, getProfileRole } from "@/lib/products";
 import { getUnreadCount } from "@/lib/dashboard";
-import { initials } from "@/lib/format";
+import { MakerAvatar } from "@/components/maker-avatar";
 import { Icon } from "@/components/icon";
 import { ViewerSeed } from "@/components/viewer";
 import { DismissableDetails } from "@/components/dismissable-details";
@@ -46,7 +46,7 @@ export async function HeaderUser() {
       {/* <details> works without JavaScript; the wrapper adds outside-click / Escape / pick-to-close. */}
       <DismissableDetails className={styles.menu}>
         <summary aria-label="Account menu">
-          <span className={styles.avatar}>{initials(name)}</span>
+          <MakerAvatar name={name} src={profile?.avatar_url} size={36} />
         </summary>
         <div className={styles.dropdown}>
           <div className={styles.who}>

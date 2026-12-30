@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
+import { useDeferredValue, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Icon } from "@/components/icon";
+import { seedOf } from "@/components/astro-avatar";
 import { MakerAvatar } from "@/components/maker-avatar";
 import { ProductLogo } from "@/components/product-logo";
 import type { Founder } from "@/lib/founders";
@@ -35,6 +36,8 @@ export function FounderBoard({ founders }: { founders: Founder[] }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<"top" | "new" | "az">("top");
   const [shown, setShown] = useState(STEP);
+  // The three most upvoted wear a medal, whatever the list is sorted by.
+  const medals = useMemo(() => new Map(founders.slice(0, 3).filter((f) => f.upvotes > 0).map((f, i) => [f.username, i + 1])), [founders]);
   const q = useDeferredValue(query.trim().toLowerCase());
 
   const list = useMemo(() => {
@@ -67,7 +70,7 @@ export function FounderBoard({ founders }: { founders: Founder[] }) {
         <div className={styles.empty}><p>No founder matches “{query.trim()}”.</p><button type="button" className="btn btn-ghost btn-sm" onClick={() => setQuery("")}>Clear search</button></div>
       ) : (
         <ul className={styles.founders} data-view={view}>
-          {list.slice(0, shown).map((f) => <Card key={f.username} f={f} />)}
+          {list.slice(0, shown).map((f) => <Card key={f.username} f={f} medal={medals.get(f.username)} />)}
         </ul>
       )}
       {list.length > shown && <button type="button" className={`btn btn-ghost ${styles.more}`} onClick={() => setShown(shown + STEP)}>Show more</button>}
@@ -76,11 +79,14 @@ export function FounderBoard({ founders }: { founders: Founder[] }) {
 }
 
 /** One markup for both views; the stylesheet lays it out. The whole card opens the founder, the logos open their product. */
-function Card({ f }: { f: Founder }) {
+function Card({ f, medal }: { f: Founder; medal?: number }) {
   const rest = f.launches.length - 3;
   return (
-    <li>
-      <MakerAvatar name={f.name} src={f.avatar} size={52} />
+    <li style={{ "--hue": 195 + (seedOf(f.name) % 135) } as CSSProperties}>
+      <div className={styles.face}>
+        <MakerAvatar name={f.name} src={f.avatar} size={72} />
+        {medal && <b data-medal={medal} title={`Number ${medal} by upvotes`}><span className="sr-only">Number </span>{medal}</b>}
+      </div>
       <div className={`${styles.who} ugc`}>
         <h2><Link href={`/u/${f.username}`}>{f.name}</Link></h2>
         {f.headline && <p>{f.headline}</p>}

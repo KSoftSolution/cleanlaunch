@@ -278,14 +278,14 @@
 
 /* ---------------------------------------------------------------- hero extras */
 /* rotating last words of the headline */
-.rotator { display: inline-grid; height: 1.04em; overflow: hidden; vertical-align: bottom; }
+.rotator { display: inline-grid; height: 1.22em; margin-bottom: -0.18em; overflow: hidden; vertical-align: bottom; }
 .rotator > span { display: grid; animation: rotate 9s cubic-bezier(0.7, 0, 0.3, 1) infinite; }
-.rotator em { height: 1.04em; line-height: 1.04; white-space: nowrap; }
+.rotator em { height: 1.22em; line-height: 1.04; white-space: nowrap; }
 @keyframes rotate {
   0%, 27% { transform: translateY(0); }
-  33%, 60% { transform: translateY(-1.04em); }
-  66%, 94% { transform: translateY(-2.08em); }
-  100% { transform: translateY(-3.12em); }
+  33%, 60% { transform: translateY(-1.22em); }
+  66%, 94% { transform: translateY(-2.44em); }
+  100% { transform: translateY(-3.66em); }
 }
 
 /* floating proof chips around the rocket */
@@ -438,3 +438,13 @@
 @keyframes cue { 50% { transform: translateY(3px); } }
 @media (max-width: 560px) { .strip ul { flex-direction: column; } .scrollCue { display: none; } }
 @media (prefers-reduced-motion: reduce) { .scrollCue span { animation: none; } }
+
+/* The founder: on a spacewalk, tethered to the tower. On joining they board, then it lifts off. */
+.visual .pad { position: relative; width: 88%; margin-inline: auto 0; }
+.founder { position: absolute; left: -6%; bottom: 34%; width: 29%; translate: calc(var(--mx) * 14px) calc(var(--my) * 6px); transition: translate 0.5s ease-out; }
+.stage .chipA { top: 7%; left: -9%; }
+.stage .chipB { top: -5%; right: 0; }
+.stage .chipC { bottom: -5%; left: auto; right: 2%; }
+.page[data-launched] .founder { animation: board 0.6s ease-in forwards; }
+@keyframes board { 40% { opacity: 1; } to { transform: translate(120%, -30%) scale(0.12); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .founder { transition: none; } .page[data-launched] .founder { animation: none; opacity: 0; } }
