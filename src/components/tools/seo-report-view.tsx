@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Icon } from "@/components/icon";
 import type { AiFacts, CheckList, Level, SeoCard, SeoPreview, SeoReport } from "@/lib/tools/checks";
+import type { Change } from "@/lib/tools/seo-history";
 import { CLOSED, countLevels, reportSections, urgentRows, type ReportRow, type ReportSection } from "@/lib/tools/seo-report";
 import { LockedPanel } from "./locked-panel";
 import { ReportSheet } from "./report-sheet";
@@ -21,6 +22,8 @@ const LEVEL = Object.fromEntries(LEVELS.map((l) => [l.id, l])) as Record<Level, 
 
 type Props = {
   report: SeoReport;
+  /** Since the last check of this page, if there was one. */
+  change?: Change;
   busy: boolean;
   /** Result of the last refresh. */
   note: React.ReactNode;
@@ -33,7 +36,7 @@ type Props = {
 };
 
 /** The full report: result, what to fix first, then every check by topic. Prints as a document of its own. */
-export function SeoReportView({ report, busy, note, onRefresh, onOpen, speed, slow }: Props) {
+export function SeoReportView({ report, change, busy, note, onRefresh, onOpen, speed, slow }: Props) {
   const { ai } = report;
   const name = ai ? "AI report" : "SEO report";
   const { root, print } = usePrint(`${name} ${report.host}`);
@@ -59,7 +62,7 @@ export function SeoReportView({ report, busy, note, onRefresh, onOpen, speed, sl
         </div>
         <div className={styles.buttons}>
           <button type="button" className="btn btn-primary btn-sm" onClick={print}><Icon name="download" size={14} />{locked ? "PDF preview" : "Download PDF"}</button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onRefresh} disabled={busy}><Icon name="undo" size={14} />{busy ? "Checking…" : "Refresh"}</button>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={onRefresh} disabled={busy}><Icon name="undo" size={14} />{busy ? "Checking…" : "Check again"}</button>
         </div>
         <ul className={styles.levels}>
           {LEVELS.map((l) => (
@@ -79,6 +82,8 @@ export function SeoReportView({ report, busy, note, onRefresh, onOpen, speed, sl
         )}
         <p className={`${tools.note} ${styles.about}`}>{ai ? "The score measures your website, not how often AI names you." : "The score measures your setup, not your place in Google."}</p>
       </section>
+
+      {change && <Changes change={change} />}
 
       {ai && <AiStart ai={ai} />}
 
@@ -118,6 +123,23 @@ export function SeoReportView({ report, busy, note, onRefresh, onOpen, speed, sl
       )}
       {ai && <AskThem questions={ai.questions} site={report.checked} />}
     </ReportSheet>
+  );
+}
+
+/** Did the changes work? Compared with the last check in this browser. */
+function Changes({ change: { since, from, to, better, worse } }: { change: Change }) {
+  const step = to - from;
+  return (
+    <section className={styles.part} aria-labelledby="report-change">
+      <header><h2 id="report-change">Did your changes work?</h2><p>since your check on {new Date(since).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</p></header>
+      <p className={styles.step} data-level={step < 0 ? "high" : "pass"}>Score {from} → {to}{step !== 0 && <b>{step > 0 ? `+${step}` : `−${-step}`}</b>}</p>
+      {better.length + worse.length > 0 ? (
+        <ul className={styles.changes}>
+          {better.map((t) => <li key={t} data-level="pass"><Icon name="check" size={18} label="Better" />{t}</li>)}
+          {worse.map((t) => <li key={t} data-level="high"><Icon name="alert" size={18} label="Worse" />{t}</li>)}
+        </ul>
+      ) : <p className={tools.note}>No check has a new result yet. If you just changed something, make sure it is live on your site, then check again.</p>}
+    </section>
   );
 }
 

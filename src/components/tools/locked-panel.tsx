@@ -82,7 +82,7 @@ export function LockedPanel({ locked, site, title, includes, query = { q: site }
           </>
         ) : (
           <>
-            {locked.monthly && <p className={styles.note}>This is your free preview of the month. Until the next month it works for <span className="ugc">{host}</span> only.</p>}
+            {locked.monthly && <p className={styles.note}>This is your free website of the month: <span className="ugc">{host}</span>. Fix something on it, then check it again as often as you like to see if it worked. Next month you can pick another one.</p>}
             {used && <p className={styles.note}>You used this month&apos;s free preview for <span className="ugc">{used.host}</span>. The next one is ready on {new Date(used.next).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" })}.</p>}
             <button type="button" className="btn btn-primary" onClick={pay} disabled={busy}>{busy ? "Opening checkout…" : `Unlock for ${price}`}</button>
             <p className={styles.note}>One payment opens all our SEO tools for <span className="ugc">{host}</span> for good. <Link href="/refund-policy#seo" className={styles.textLink}>Refund policy</Link></p>

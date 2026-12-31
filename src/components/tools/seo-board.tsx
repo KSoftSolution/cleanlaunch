@@ -7,6 +7,7 @@ import type { SeoCard, SeoReport } from "@/lib/tools/checks";
 import { SEO_CARDS } from "@/lib/tools/seo-cards";
 import { AI_CARDS, AI_SECTIONS } from "@/lib/tools/seo-report";
 import { loadEdits, saveEdits, type Edits } from "@/lib/tools/seo-edits";
+import { compare, loadLast, saveLast, snapshot, type Change } from "@/lib/tools/seo-history";
 import { GoogleSpeed } from "./google-speed";
 import { ClosedPanel } from "./locked-panel";
 import { pillStatus, SeoFileView, word } from "./seo-file-view";
@@ -110,6 +111,13 @@ function Board({ kind, first, googleSpeed, onNewer }: { kind: Kind; first: SeoRe
   // Only rendered after a check has run in the browser, so localStorage is there.
   const [edits, setEdits] = useState<Edits>(() => loadEdits(first.host));
   const [stored, setStored] = useState(true);
+  // What changed since the last check of this page, also when that was days ago.
+  const page = `${kind}:${first.checked}`;
+  const [change, setChange] = useState<Change | undefined>(() => {
+    const last = loadLast(page);
+    return last && compare(last, snapshot(first));
+  });
+  useEffect(() => saveLast(page, snapshot(report)), [page, report]);
   const opener = useRef<HTMLElement | null>(null);
   const open = report.cards.find((c) => c.id === openId);
   const shown = kind === "ai" ? report.cards.filter((c) => AI_CARDS.includes(c.id)) : report.cards;
@@ -134,6 +142,7 @@ function Board({ kind, first, googleSpeed, onNewer }: { kind: Kind; first: SeoRe
     setRefresh({ busy: true });
     const res = await fetchCheck(kind, { q: report.checked });
     if (res.ok) {
+      setChange(compare(snapshot(report), snapshot(res.report)));
       setReport(res.report);
       onNewer(res.report);
     }
@@ -151,7 +160,7 @@ function Board({ kind, first, googleSpeed, onNewer }: { kind: Kind; first: SeoRe
   const note = refresh.note && <p className={refresh.failed ? tools.error : tools.note} role="status">{refresh.note}</p>;
   return (
     <>
-      <SeoReportView report={report} busy={refresh.busy} note={!open && note} onRefresh={runAgain} onOpen={openCard} speed={google} slow={slow} />
+      <SeoReportView report={report} change={change} busy={refresh.busy} note={!open && note} onRefresh={runAgain} onOpen={openCard} speed={google} slow={slow} />
       <section className={styles.group} aria-labelledby="seo-files">
         <header><h2 id="seo-files">Your files and better versions</h2><p>open one to edit, copy or download</p></header>
         {ready > 0 && <p className={tools.note}>{ready} better {ready === 1 ? "version is" : "versions are"} ready{report.locked ? (needsLogin ? ". Log in to open them" : ". Unlock them to copy") : " to copy"}.</p>}

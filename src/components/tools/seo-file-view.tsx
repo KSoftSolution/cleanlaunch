@@ -189,7 +189,7 @@ export function SeoFileView({ card, report, edits, stored, onEditFile, extra, bu
       <footer className={styles.actions}>
         <div role="status">{shared ? <p className={`ugc ${tools.note}`}>{shared}</p> : note}</div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={share}><Icon name="link" size={14} />Share</button>
-        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setShared(""); onRefresh(); }} disabled={busy}><Icon name="undo" size={14} />{busy ? "Checking…" : "Refresh and check"}</button>
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setShared(""); onRefresh(); }} disabled={busy}><Icon name="undo" size={14} />{busy ? "Checking…" : "Check again"}</button>
       </footer>
     </div>,
     document.body,

@@ -33,6 +33,12 @@
 .part h2 svg { color: var(--brand); }
 .part > header p { font-size: var(--text-sm); color: var(--text-muted); }
 
+.step { display: flex; align-items: center; gap: var(--space-3); font: 750 var(--text-lg) / 1.4 var(--font-mono); }
+.step b { padding: 0 var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font-size: var(--text-sm); }
+.changes { display: grid; gap: var(--space-2); padding: 0; list-style: none; }
+.changes li { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: start; gap: var(--space-2); }
+.changes svg { margin-top: 3px; color: var(--tone); }
+
 .areas { display: grid; gap: var(--space-1); padding: 0; list-style: none; }
 .areas a { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 48px; align-items: center; gap: var(--space-4); padding-block: var(--space-2); }
 .areas a:hover span { color: var(--brand); }

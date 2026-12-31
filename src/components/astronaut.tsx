@@ -27,14 +27,14 @@ function Boot({ at }: { at: string }) {
   );
 }
 
-/** Padded glove, open hand. Drawn around the wrist at 0,0 with the fingers up and the thumb to the right. */
+/** Padded glove, open hand with four fingers and a thumb. Drawn around the wrist at 0,0 with the fingers up and the thumb to the right. */
 function Glove({ at }: { at: string }) {
-  const fingers = "M-7-14L-10-25M-1-16L-1-29M5-14L8-25M8-6L16-12";
+  const fingers = "M-8-13L-14.5-23M-3.2-15L-5.6-28.5M2.6-15L4-28.5M7-12.5L12.5-22.5M8-5L17.5-9.5";
   return (
     <g transform={at} strokeLinecap="round" fill="none">
-      <path d={fingers} stroke="#5f5a7c" strokeWidth="7.5" /><path d={fingers} stroke="#d5d1e2" strokeWidth="5.6" />
+      <path d={fingers} stroke="#5f5a7c" strokeWidth="6.6" /><path d={fingers} stroke="#d5d1e2" strokeWidth="4.9" />
       <path d="M-10-2Q-13-17 0-18T10-3Q6 3 0 3T-10-2z" fill="url(#as-shell)" stroke="#5f5a7c" strokeWidth="1" />
-      <path d="M-10-24.5v-.5M-1-28.5v-.5M8-24.5v-.5M16-12v-.1" stroke="#6a4cf5" strokeWidth="5" />
+      <path d="M-14.3-22.7l-.2-.3M-5.5-28l-.1-.5M3.9-28l.1-.5M12.3-22.1l.2-.4M17-9.3l.5-.2" stroke="#6a4cf5" strokeWidth="4.5" />
       <path d="M-5-7q5 3 10 0" stroke="#8983a6" strokeWidth="1.4" />
     </g>
   );
