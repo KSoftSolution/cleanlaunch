@@ -7,6 +7,7 @@ import { SettingsForm } from "./settings-form";
 import { DeleteAccount } from "./delete-account";
 import { updateEmailPrefs } from "./actions";
 import shell from "@/components/console.module.css";
+import { NEW_SOCIAL_KEYS, SOCIALS, type SocialKey, type SocialLinks } from "@/lib/socials";
 import styles from "./settings.module.css";
 
 // Per-visitor page (session, search query or one-time token): rendered per request, never prerendered.
@@ -15,10 +16,10 @@ export const instant = false;
 export const metadata: Metadata = { title: "Profile & settings", robots: { index: false } };
 
 type SettingsRow = {
-  full_name: string | null; username: string | null; bio: string | null; website: string | null; avatar_url: string | null;
-  headline?: string | null; location?: string | null; x_url?: string | null; linkedin_url?: string | null; github_url?: string | null;
+  full_name: string | null; username: string | null; bio: string | null; avatar_url: string | null;
+  headline?: string | null; location?: string | null;
   email_activity?: boolean | null;
-};
+} & SocialLinks;
 
 const BASE = "full_name, username, bio, website, avatar_url";
 const EXTRA = "headline, location, x_url, linkedin_url, github_url, email_activity";
@@ -26,7 +27,8 @@ const EXTRA = "headline, location, x_url, linkedin_url, github_url, email_activi
 /** Everything this page needs in ONE query (falls back to the basic columns on an older database). */
 async function getSettings(userId: string): Promise<SettingsRow | null> {
   const supabase = await createClient();
-  let res = await supabase.from("profiles").select(`${BASE}, ${EXTRA}`).eq("id", userId).maybeSingle();
+  let res = await supabase.from("profiles").select(`${BASE}, ${EXTRA}, ${NEW_SOCIAL_KEYS.join(", ")}`).eq("id", userId).maybeSingle();
+  if (res.error?.code === "42703") res = await supabase.from("profiles").select(`${BASE}, ${EXTRA}`).eq("id", userId).maybeSingle(); // before migration 0045
   if (res.error?.code === "42703") res = await supabase.from("profiles").select(BASE).eq("id", userId).maybeSingle();
   return (res.data as SettingsRow | null) ?? null;
 }
@@ -54,12 +56,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
             full_name: p?.full_name ?? "",
             username: p?.username ?? "",
             bio: p?.bio ?? "",
-            website: p?.website ?? "",
             headline: p?.headline ?? "",
             location: p?.location ?? "",
-            x_url: p?.x_url ?? "",
-            linkedin_url: p?.linkedin_url ?? "",
-            github_url: p?.github_url ?? "",
+            ...(Object.fromEntries(SOCIALS.map(({ key }) => [key, p?.[key] ?? ""])) as Record<SocialKey, string>),
           }}
         />
 

@@ -124,8 +124,8 @@ a.maker:hover strong { color: var(--brand); }
 .video > span:last-child { display: grid; }
 .video small { font-size: var(--text-xs); color: var(--text-muted); }
 .makerCard { display: grid; gap: var(--space-4); }
-.makerHead { display: flex; align-items: center; gap: var(--space-4); }
-.makerHead > div { display: grid; flex: 1; min-width: 0; }
+.makerHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); }
+.makerHead > div { display: grid; flex: 1 1 140px; min-width: 0; }
 .makerHead strong a:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 .makerHead span { font-size: var(--text-sm); }
 .makerHead small { font-size: var(--text-xs); }
@@ -211,7 +211,7 @@ a.maker:hover strong { color: var(--brand); }
 
 /* Reviews / Discussion cards: icon header, divider, content. */
 .block { display: grid; gap: var(--space-4); }
-.blockHead { display: flex; align-items: center; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
+.blockHead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--border); }
 .blockHead h2 { font-size: var(--text-lg); }
 .blockHead :global(.icon-tile) { width: 34px; height: 34px; }
 .countPill { min-width: 24px; padding: 1px 8px; border-radius: var(--radius-full); background: var(--surface-2); font-size: var(--text-xs); font-weight: 700; text-align: center; color: var(--text-muted); }

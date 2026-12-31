@@ -5,7 +5,8 @@ import { getAdminUsers, getBookedAdWeeks, getUserPackages, requireAdmin } from "
 import { getPricing } from "@/lib/plans";
 import { PAY_METHODS } from "@/lib/pricing";
 import { setPremium, revokeAdSlot } from "@/app/admin/actions";
-import { formatMoney, timeAgo, initials } from "@/lib/format";
+import { formatMoney, timeAgo } from "@/lib/format";
+import { MakerAvatar } from "@/components/maker-avatar";
 import { currentWeek, weekLabel, weekDates } from "@/lib/weeks";
 import { STATUS_LABEL } from "@/lib/types";
 import { ProductLogo } from "@/components/product-logo";
@@ -54,9 +55,7 @@ async function PickUser({ q, page }: { q: string; page: number }) {
               <tr key={u.id}>
                 <td>
                   <div className={ui.cellProduct} style={{ minWidth: 180 }}>
-                    <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 32, height: 32, borderRadius: "50%", background: "var(--surface-2)", fontSize: "var(--text-xs)", fontWeight: 700 }}>
-                      {initials(u.full_name)}
-                    </span>
+                    <MakerAvatar name={u.full_name} src={null} size={32} />
                     <div>
                       <strong>{u.full_name ?? u.username ?? "—"}</strong>
                       {u.username && <span>@{u.username}</span>}

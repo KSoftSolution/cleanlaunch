@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useDeferredValue, useMemo, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { Icon } from "@/components/icon";
 import { seedOf } from "@/components/astro-avatar";
-import { MakerAvatar } from "@/components/maker-avatar";
+import { MakerAvatar, MakerLinks } from "@/components/maker-avatar";
 import { ProductLogo } from "@/components/product-logo";
 import type { Founder } from "@/lib/founders";
 import styles from "./founders.module.css";
@@ -46,6 +46,38 @@ export function FounderBoard({ founders }: { founders: Founder[] }) {
     return [...found].sort((a, b) => (sort === "az" ? a.name.localeCompare(b.name) : b.latest.localeCompare(a.latest)));
   }, [founders, q, sort]);
 
+  // Each card is as tall as what its founder filled in, and goes into the shortest column so far, so no space is left
+  // between cards. The grid has 1px rows; without this script it is a plain grid.
+  const grid = useRef<HTMLUListElement>(null);
+  useLayoutEffect(() => {
+    const ul = grid.current;
+    if (!ul || view !== "cards") return;
+    const cards = [...ul.children] as HTMLElement[];
+    const clear = () => cards.forEach((c) => { c.style.gridArea = ""; });
+    const pack = () => {
+      clear(); // placed cards would keep a column alive that no longer fits
+      const css = getComputedStyle(ul);
+      const gap = parseFloat(css.columnGap) || 0;
+      const columns = css.gridTemplateColumns.split(" ").map(() => 0);
+      const spans = cards.map((c) => Math.ceil(c.offsetHeight + gap));
+      cards.forEach((c, i) => {
+        const shortest = Math.min(...columns);
+        const col = columns.findIndex((h) => h <= shortest + 100); // nearly equal: leftmost, so the ranking reads left to right
+        c.style.gridArea = `${columns[col] + 1} / ${col + 1} / span ${spans[i]}`;
+        columns[col] += spans[i];
+      });
+    };
+    ul.dataset.packed = "";
+    pack();
+    const sizes = new ResizeObserver(pack);
+    [ul, ...cards].forEach((el) => sizes.observe(el));
+    return () => {
+      sizes.disconnect();
+      delete ul.dataset.packed;
+      clear();
+    };
+  }, [view, list, shown]);
+
   return (
     <section className={styles.board} aria-label="All founders">
       <div className={styles.toolbar}>
@@ -69,7 +101,7 @@ export function FounderBoard({ founders }: { founders: Founder[] }) {
       {list.length === 0 ? (
         <div className={styles.empty}><p>No founder matches “{query.trim()}”.</p><button type="button" className="btn btn-ghost btn-sm" onClick={() => setQuery("")}>Clear search</button></div>
       ) : (
-        <ul className={styles.founders} data-view={view}>
+        <ul ref={grid} className={styles.founders} data-view={view}>
           {list.slice(0, shown).map((f) => <Card key={f.username} f={f} medal={medals.get(f.username)} />)}
         </ul>
       )}
@@ -91,6 +123,7 @@ function Card({ f, medal }: { f: Founder; medal?: number }) {
         <h2><Link href={`/u/${f.username}`}>{f.name}</Link></h2>
         {f.headline && <p>{f.headline}</p>}
         {f.location && <small><Icon name="globe" size={12} />{f.location}</small>}
+        <MakerLinks p={f.links} compact={f.name} className={styles.social} />
       </div>
       <ul className={styles.products} aria-label={`Launched by ${f.name}`}>
         {f.launches.slice(0, 3).map((l) => <li key={l.slug}><Link href={`/p/${l.slug}`} title={l.name}><ProductLogo name={l.name} src={l.logo} size={24} /><span className="ugc">{l.name}</span></Link></li>)}

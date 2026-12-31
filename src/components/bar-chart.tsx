@@ -50,11 +50,12 @@ export function BarChart({ title, data, height = 120 }: { title: string; data: P
         <span>{data.at(-1)?.label}</span>
       </div>
 
-      <table className="sr-only">
+      {/* The wrapper hides it: a table ignores width 1px and would widen the page on phones. */}
+      <div className="sr-only"><table>
         <caption>{title}</caption>
         <thead><tr><th>Day</th><th>Value</th></tr></thead>
         <tbody>{data.map((d) => <tr key={d.label}><td>{d.label}</td><td>{d.value}</td></tr>)}</tbody>
-      </table>
+      </table></div>
     </figure>
   );
 }

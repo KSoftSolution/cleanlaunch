@@ -278,14 +278,14 @@
 
 /* ---------------------------------------------------------------- hero extras */
 /* rotating last words of the headline */
-.rotator { display: inline-grid; height: 1.22em; margin-bottom: -0.18em; overflow: hidden; vertical-align: bottom; }
+.rotator { display: inline-grid; height: 1.36em; margin-bottom: -0.32em; overflow: hidden; vertical-align: bottom; }
 .rotator > span { display: grid; animation: rotate 9s cubic-bezier(0.7, 0, 0.3, 1) infinite; }
-.rotator em { height: 1.22em; line-height: 1.04; white-space: nowrap; }
+.rotator em { height: 1.36em; line-height: 1.04; white-space: nowrap; }
 @keyframes rotate {
   0%, 27% { transform: translateY(0); }
-  33%, 60% { transform: translateY(-1.22em); }
-  66%, 94% { transform: translateY(-2.44em); }
-  100% { transform: translateY(-3.66em); }
+  33%, 60% { transform: translateY(-1.36em); }
+  66%, 94% { transform: translateY(-2.72em); }
+  100% { transform: translateY(-4.08em); }
 }
 
 /* floating proof chips around the rocket */

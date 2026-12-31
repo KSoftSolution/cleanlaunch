@@ -2,22 +2,15 @@
 
 import { useActionState } from "react";
 import type { ActionState } from "@/app/products/actions";
-import { Icon, type IconName } from "@/components/icon";
+import { Icon } from "@/components/icon";
 import { AvatarField } from "@/components/avatar-field";
+import { SOCIALS, type SocialKey } from "@/lib/socials";
 import { updateProfile } from "./actions";
 import styles from "./settings.module.css";
 
 type Values = {
-  full_name: string; username: string; bio: string; website: string;
-  headline: string; location: string; x_url: string; linkedin_url: string; github_url: string;
-};
-
-const LINKS = [
-  ["website", "Website", "https://yoursite.com", "globe"],
-  ["x_url", "X (Twitter)", "https://x.com/yourname", "xLogo"],
-  ["linkedin_url", "LinkedIn", "https://linkedin.com/in/yourname", "linkedin"],
-  ["github_url", "GitHub", "https://github.com/yourname", "github"],
-] as const;
+  full_name: string; username: string; bio: string; headline: string; location: string;
+} & Record<SocialKey, string>;
 
 export function SettingsForm({ initial, avatar }: { initial: Values; avatar: string | null }) {
   const [state, action, pending] = useActionState<ActionState, FormData>(updateProfile, {});
@@ -76,12 +69,13 @@ export function SettingsForm({ initial, avatar }: { initial: Values; avatar: str
         </div>
       </div>
 
-      <h3 className={styles.sub}>Links</h3>
+      <h3 className={styles.sub}>Links and social accounts</h3>
+      <p className="muted" style={{ fontSize: "var(--text-sm)" }}>Shown as logos on your founder card, profile and product pages, so people can follow you.</p>
       <div className={styles.grid}>
-        {LINKS.map(([name, label, ph, icon]) => (
+        {SOCIALS.map(({ key: name, label, example, icon }) => (
           <div className="field" key={name}>
-            <label htmlFor={name} className="with-icon"><Icon name={icon as IconName} size={14} />{label}</label>
-            <input id={name} name={name} type="url" className="input" defaultValue={v[name]} placeholder={ph} aria-invalid={!!fe[name]} />
+            <label htmlFor={name} className="with-icon"><Icon name={icon} size={14} />{label}</label>
+            <input id={name} name={name} type="text" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={300} className="input" defaultValue={v[name]} placeholder={example} aria-invalid={!!fe[name]} />
             {fe[name] && <span className="error">{fe[name][0]}</span>}
           </div>
         ))}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from "react";
 import { Icon, type IconName } from "@/components/icon";
 import { Bone } from "@/components/skeleton";
 import type { SeoCard, SeoReport } from "@/lib/tools/checks";
@@ -10,6 +10,7 @@ import { loadEdits, saveEdits, type Edits } from "@/lib/tools/seo-edits";
 import { GoogleSpeed } from "./google-speed";
 import { ClosedPanel } from "./locked-panel";
 import { pillStatus, SeoFileView, word } from "./seo-file-view";
+import { ScanContext, type Scan } from "./scan-context";
 import { SeoReportView } from "./seo-report-view";
 import { fetchCheck, useCheck } from "./use-check";
 import tools from "./tools.module.css";
@@ -31,6 +32,11 @@ export function SeoBoard({ kind, googleSpeed = false, children }: { kind: Kind; 
   const closed = state.status === "error" ? state.closed : undefined; // not a mistake in the field
   const error = state.status === "error" && !closed ? state.error : undefined;
 
+  // The computer in the banner shows this result, and the newer one after a refresh.
+  const first = state.status === "done" ? state.report : undefined;
+  const [newer, setNewer] = useState<{ of: SeoReport; report: SeoReport }>();
+  const scan = useMemo<Scan>(() => (first ? { phase: "done", report: newer?.of === first ? newer.report : first } : { phase: loading ? "busy" : "idle" }), [first, newer, loading]);
+
   // A shared link (?q=…) fills the bar and runs. Read after mount, so the page stays prerendered.
   const startFromLink = useEffectEvent((q: string) => {
     if (input.current) input.current.value = q;
@@ -46,7 +52,7 @@ export function SeoBoard({ kind, googleSpeed = false, children }: { kind: Kind; 
   return (
     <>
       <header className={hero.hero}>
-        {children}
+        <ScanContext value={scan}>{children}</ScanContext>
         <form
           className={hero.bar}
           onSubmit={(e) => {
@@ -69,7 +75,7 @@ export function SeoBoard({ kind, googleSpeed = false, children }: { kind: Kind; 
         </div>
       )}
       {closed && <ClosedPanel closed={closed} />}
-      {state.status === "done" ? <Board key={state.report.checked} kind={kind} first={state.report} googleSpeed={googleSpeed} /> : !loading && (kind === "ai" ? <AiOverview /> : <Overview />)}
+      {state.status === "done" ? <Board key={state.report.checked} kind={kind} first={state.report} googleSpeed={googleSpeed} onNewer={(report) => setNewer({ of: state.report, report })} /> : !loading && (kind === "ai" ? <AiOverview /> : <Overview />)}
     </>
   );
 }
@@ -95,7 +101,7 @@ const AiOverview = () => (
   </section>
 );
 
-function Board({ kind, first, googleSpeed }: { kind: Kind; first: SeoReport; googleSpeed: boolean }) {
+function Board({ kind, first, googleSpeed, onNewer }: { kind: Kind; first: SeoReport; googleSpeed: boolean; onNewer: (report: SeoReport) => void }) {
   // Kept here, so closing the card doesn't throw away a test that took a minute.
   const speed = useCheck("speed");
   const [report, setReport] = useState(first);
@@ -127,7 +133,10 @@ function Board({ kind, first, googleSpeed }: { kind: Kind; first: SeoReport; goo
   async function runAgain() {
     setRefresh({ busy: true });
     const res = await fetchCheck(kind, { q: report.checked });
-    if (res.ok) setReport(res.report);
+    if (res.ok) {
+      setReport(res.report);
+      onNewer(res.report);
+    }
     setRefresh(res.ok ? { busy: false, note: "Checked just now." } : { busy: false, note: res.error, failed: true });
   }
 

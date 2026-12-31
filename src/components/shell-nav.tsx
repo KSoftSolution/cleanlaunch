@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { PendingBar } from "@/components/pending-bar";
 import { usePathname } from "next/navigation";
@@ -12,9 +13,18 @@ export type ShellLink = { href: string; label: string; icon: IconName; badge?: s
 type ShellGroup = { label: string; icon: IconName; children: { href: string; label: string }[] };
 export type ShellItem = ShellLink | ShellGroup;
 
-/** Sidebar link group; highlights the current page. */
-export function ShellNav({ title, items, className }: { title: string; items: ShellItem[]; className?: string }) {
-  const path = usePathname();
+type NavProps = { title: string; items: ShellItem[]; className?: string };
+
+/** Sidebar link group; highlights the current page. The links are there at once; the highlight follows when the address is known. */
+export function ShellNav(props: NavProps) {
+  return <Suspense fallback={<Links {...props} />}><CurrentLinks {...props} /></Suspense>;
+}
+
+function CurrentLinks(props: NavProps) {
+  return <Links {...props} path={usePathname()} />;
+}
+
+function Links({ title, items, className, path = "" }: NavProps & { path?: string }) {
   return (
     <nav className={className} aria-label={title}>
       <p>{title}</p>

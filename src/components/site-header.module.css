@@ -115,6 +115,7 @@
 }
 .searchPill:hover { border-color: var(--text-muted); color: var(--text); }
 .searchPill { position: relative; overflow: hidden; width: 100%; max-width: 520px; }
+@media (max-width: 900px) { .searchPill kbd { display: none; } } /* no room for it beside the menu */
 button.iconBtn { border: 0; background: none; cursor: pointer; }
 @media (max-width: 760px) {
   .searchSlot { justify-content: flex-end; }

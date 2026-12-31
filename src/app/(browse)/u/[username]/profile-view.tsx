@@ -4,6 +4,7 @@ import { env } from "@/lib/env";
 import { AskAi } from "@/components/ask-ai";
 import { EmptyState, ProductCard, ProductList } from "@/components/product-card";
 import { ProductLogo } from "@/components/product-logo";
+import { socialsOf } from "@/lib/socials";
 import { MakerAvatar, MakerLinks } from "@/components/maker-avatar";
 import { Icon } from "@/components/icon";
 import { JsonLd } from "@/components/json-ld";
@@ -39,7 +40,7 @@ export function ProfileView({ data, tab, list }: { data: ProfilePageData; tab: "
             url: `${site}/u/${profile.username}`,
             ...(profile.headline ? { jobTitle: profile.headline } : {}),
             ...(profile.bio ? { description: profile.bio } : {}),
-            sameAs: [profile.website, profile.x_url, profile.linkedin_url, profile.github_url].filter(Boolean),
+            sameAs: socialsOf(profile).map((l) => l.href),
           },
         }}
       />

@@ -1,4 +1,6 @@
+import { socialsOf, type SocialLinks } from "@/lib/socials";
 import { AstroAvatar } from "./astro-avatar";
+import { Icon } from "./icon";
 
 /** Profile photo, or the member's own astronaut when there's none. */
 export function MakerAvatar({ name, src, size = 40 }: { name: string | null | undefined; src?: string | null; size?: number }) {
@@ -10,18 +12,20 @@ export function MakerAvatar({ name, src, size = 40 }: { name: string | null | un
   return <AstroAvatar name={name} size={size} />;
 }
 
-/** Website + social links of a maker, as small pills. */
-export function MakerLinks({ p, className }: { p: { website?: string | null; x_url?: string | null; linkedin_url?: string | null; github_url?: string | null }; className?: string }) {
-  const links = [
-    p.website && { href: p.website, label: p.website.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "") },
-    p.x_url && { href: p.x_url, label: "X" },
-    p.linkedin_url && { href: p.linkedin_url, label: "LinkedIn" },
-    p.github_url && { href: p.github_url, label: "GitHub" },
-  ].filter(Boolean) as { href: string; label: string }[];
+/** Website + social links of a maker: pills with the network's logo and name, or just the logos where space is short. */
+export function MakerLinks({ p, className, compact }: { p: SocialLinks; className?: string; compact?: string }) {
+  const links = socialsOf(p);
   if (links.length === 0) return null;
   return (
     <span className={className}>
-      {links.map((l) => <a key={l.href} href={l.href} target="_blank" rel="noopener noreferrer nofollow ugc" className="chip">{l.label} ↗</a>)}
+      {links.map((l) => {
+        const text = l.key === "website" ? l.href.replace(/^https:\/\/(www\.)?/, "").replace(/\/$/, "") : l.label;
+        return (
+          <a key={l.key} href={l.href} target="_blank" rel="noopener noreferrer nofollow ugc" {...(compact ? { title: text, "aria-label": `${compact} on ${l.label}` } : { className: "chip with-icon" })}>
+            <Icon name={l.icon} size={compact ? 16 : 14} />{!compact && text}
+          </a>
+        );
+      })}
     </span>
   );
 }

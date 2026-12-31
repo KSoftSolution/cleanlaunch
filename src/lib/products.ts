@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { publicDb } from "@/lib/supabase/public";
+import { NEW_SOCIAL_KEYS, type SocialLinks } from "@/lib/socials";
 import { TAGS, productTag } from "@/lib/cache-tags";
 import { todayUTC } from "@/lib/format";
 import type { Category, CommentRow, ProductCardData, ProductDetail, ProductStatus } from "@/lib/types";
@@ -226,17 +227,15 @@ export type PublicProfile = {
   // Founder fields (migration 0012); absent on older databases.
   headline?: string | null;
   location?: string | null;
-  x_url?: string | null;
-  linkedin_url?: string | null;
-  github_url?: string | null;
-};
+} & SocialLinks;
 
 const PROFILE_BASE = "id, username, full_name, bio, website, avatar_url, created_at";
 const PROFILE_EXTRA = "headline, location, x_url, linkedin_url, github_url";
 
 export async function selectProfile(col: "id" | "username", value: string, db?: Db) {
   const supabase = db ?? (await rlsDb());
-  let res = await supabase.from("profiles").select(`${PROFILE_BASE}, ${PROFILE_EXTRA}`).eq(col, value).maybeSingle();
+  let res = await supabase.from("profiles").select(`${PROFILE_BASE}, ${PROFILE_EXTRA}, ${NEW_SOCIAL_KEYS.join(", ")}`).eq(col, value).maybeSingle();
+  if (res.error?.code === "42703") res = await supabase.from("profiles").select(`${PROFILE_BASE}, ${PROFILE_EXTRA}`).eq(col, value).maybeSingle(); // before migration 0045
   if (res.error?.code === "42703") res = await supabase.from("profiles").select(PROFILE_BASE).eq(col, value).maybeSingle();
   return (res.data as PublicProfile | null) ?? null;
 }

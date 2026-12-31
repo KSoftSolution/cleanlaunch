@@ -57,7 +57,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </Suspense>
         <main id="main">{children}</main>
         <SiteFooter />
-        <ImpressionTracker />
+        {/* It reads the address, which is unknown while a new product or profile page is first built: without this boundary that page fails. */}
+        <Suspense><ImpressionTracker /></Suspense>
         <SourceTracker />
       </body>
     </html>

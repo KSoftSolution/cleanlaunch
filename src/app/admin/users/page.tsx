@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getAdminUsers } from "@/lib/admin";
 import { getUser } from "@/lib/auth";
-import { timeAgo, initials } from "@/lib/format";
+import { timeAgo } from "@/lib/format";
+import { MakerAvatar } from "@/components/maker-avatar";
 import { setUserBan } from "../actions";
 import styles from "@/components/console.module.css";
 
@@ -42,9 +43,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
               <tr key={u.id} style={u.banned ? { opacity: 0.6 } : undefined}>
                 <td>
                   <div className={styles.cellProduct} style={{ minWidth: 180 }}>
-                    <span aria-hidden="true" style={{ display: "grid", placeItems: "center", width: 32, height: 32, borderRadius: "50%", background: "var(--surface-2)", fontSize: "var(--text-xs)", fontWeight: 700 }}>
-                      {initials(u.full_name)}
-                    </span>
+                    <MakerAvatar name={u.full_name} src={null} size={32} />
                     <div>
                       {u.username ? <Link href={`/u/${u.username}`}><strong>{u.full_name ?? u.username}</strong></Link> : <strong>{u.full_name ?? "—"}</strong>}
                       {u.username && <span>@{u.username}</span>}

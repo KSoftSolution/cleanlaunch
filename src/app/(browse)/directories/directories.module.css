@@ -19,7 +19,7 @@
 .heroText > p:not(.heroKicker) { color: #cfc8ee; text-wrap: pretty; }
 .heroStats { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
 .heroStats div { flex: 1; display: grid; gap: 2px; min-width: 0; padding: var(--space-2) var(--space-3); border: 1px solid rgb(255 255 255 / 0.1); border-radius: var(--radius-sm); background: rgb(255 255 255 / 0.04); }
-.heroStats dt { font: 600 10px var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: #a59fc4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.heroStats dt { font: 600 10px var(--font-mono); letter-spacing: 0.02em; text-transform: uppercase; color: #a59fc4; }
 .heroStats dd { font: 800 var(--text-xl) / 1.1 var(--font-mono); font-variant-numeric: tabular-nums; }
 .heroCta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-top: var(--space-1); }
 .heroPrimary { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 42px; padding: 0 var(--space-4); border-radius: 8px; background: #c6ff3d; color: #1c1917; font-size: var(--text-sm); font-weight: 750; }

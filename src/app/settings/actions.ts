@@ -8,6 +8,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { profileSchema } from "@/lib/validation/profile";
 import { env } from "@/lib/env";
+import { NEW_SOCIAL_KEYS, SOCIALS } from "@/lib/socials";
 import { currentWeek } from "@/lib/weeks";
 import type { ActionState } from "@/app/products/actions";
 
@@ -15,14 +16,24 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
   const user = await getUser();
   if (!user) redirect("/login?next=/settings");
 
-  const raw = Object.fromEntries(["full_name", "username", "bio", "website", "headline", "location", "x_url", "linkedin_url", "github_url"].map((k) => [k, String(formData.get(k) ?? "")]));
+  const raw = Object.fromEntries(["full_name", "username", "bio", "headline", "location", ...SOCIALS.map((s) => s.key)].map((k) => [k, String(formData.get(k) ?? "")]));
   const parsed = profileSchema.safeParse(raw);
   if (!parsed.success) return { fieldErrors: z.flattenError(parsed.error).fieldErrors, values: raw };
 
   const supabase = await createClient();
   let { error } = await supabase.from("profiles").update(parsed.data).eq("id", user.id); // RLS: own row only
   let partial = false;
-  if (error?.code === "42703" || error?.code === "PGRST204") {
+  const missing = () => error?.code === "42703" || error?.code === "PGRST204";
+  let unsaved: string[] = [];
+  if (missing()) {
+    // Database without migration 0045: save the rest, and name the links that weren't kept.
+    console.error("[profile.update] social columns missing: run migration 0045");
+    const rest: Record<string, unknown> = { ...parsed.data };
+    unsaved = SOCIALS.filter((s) => (NEW_SOCIAL_KEYS as readonly string[]).includes(s.key) && parsed.data[s.key]).map((s) => s.label);
+    for (const k of NEW_SOCIAL_KEYS) delete rest[k];
+    ({ error } = await supabase.from("profiles").update(rest).eq("id", user.id));
+  }
+  if (missing()) {
     // Database without migration 0012: keep what we can, but never report a partial save as success.
     console.error("[profile.update] founder columns missing: run migration 0012");
     const { full_name, username, bio, website } = parsed.data;
@@ -38,7 +49,9 @@ export async function updateProfile(_prev: ActionState, formData: FormData): Pro
 
   revalidatePath("/", "layout");
   if (partial) return { error: "Name, username, bio and website were saved. Headline, location and social links could not be saved right now. Please try again later.", values: raw };
-  return { success: "Profile saved", values: raw };
+  if (unsaved.length) return { error: `Everything was saved except ${unsaved.join(", ")}. Please try again later.`, values: raw };
+  // Show what was stored: a pasted link comes back as the plain profile address.
+  return { success: "Profile saved", values: Object.fromEntries(Object.entries(parsed.data).map(([k, v]) => [k, v ?? ""])) };
 }
 
 /** Email preferences (activity emails on/off). Transactional emails can't be turned off. */

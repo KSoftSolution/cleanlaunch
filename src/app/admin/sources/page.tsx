@@ -70,7 +70,7 @@ export default async function AdminSourcesPage({ searchParams }: PageProps<"/adm
             <tbody>
               {LINKS.map(([name, source, medium]) => {
                 const link = `${campaignSiteUrl()}/?${new URLSearchParams({ utm_source: source, utm_medium: medium, utm_campaign: "launch" })}`;
-                return <tr key={source}><th scope="row">{name}</th><td style={{ overflowWrap: "anywhere" }}><code>{link}</code></td><td><CopyButton text={link} /></td></tr>;
+                return <tr key={source}><th scope="row">{name}</th><td style={{ minWidth: 240, overflowWrap: "anywhere" }}><code>{link}</code></td><td><CopyButton text={link} /></td></tr>;
               })}
             </tbody>
           </table>

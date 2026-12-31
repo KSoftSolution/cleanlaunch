@@ -14,6 +14,9 @@ export const instant = false;
 
 export const metadata = { title: "My products" };
 
+/** 1234567 -> "1.2M": four numbers share one narrow row. */
+const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
+
 const NEXT_STEP: Record<string, string> = {
   changes_requested: "Fix & resubmit",
   awaiting_plan: "Choose a plan",
@@ -67,9 +70,9 @@ export default async function MyProductsPage() {
                     <small>{p.status === "approved" && p.launch_date ? `Launch ${p.launch_date}` : `Updated ${timeAgo(p.reviewed_at ?? p.submitted_at)}`}</small>
                   </div>
                   <dl className={styles.metrics}>
-                    <div><dt>Upvotes</dt><dd>{p.upvote_count}</dd></div>
-                    <div><dt>Views</dt><dd>{p.view_count}</dd></div>
-                    <div><dt>Clicks</dt><dd>{p.click_count}</dd></div>
+                    <div><dt>Upvotes</dt><dd>{compact.format(p.upvote_count)}</dd></div>
+                    <div><dt>Views</dt><dd>{compact.format(p.view_count)}</dd></div>
+                    <div><dt>Clicks</dt><dd>{compact.format(p.click_count)}</dd></div>
                     <div><dt>CTR</dt><dd>{ctr}%</dd></div>
                   </dl>
                   <div className={styles.cardFoot}>

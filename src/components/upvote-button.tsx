@@ -1,7 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { toggleUpvote } from "@/app/products/actions";
 import { useViewer, viewerStore } from "@/components/viewer";
 import { playChime } from "@/lib/chime";
@@ -25,7 +25,6 @@ export function UpvoteButton({ productId, count, upvoted: upvotedProp, isAuthed:
   // act on a wrong "not voted yet" guess, so the button waits (a few ms after first paint).
   const known = upvotedProp !== undefined || viewer.ready;
   const router = useRouter();
-  const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const [note, setNote] = useState<string | null>(null);
   // After a vote succeeds, the count prop is still the cached number until the board refreshes.
@@ -42,7 +41,7 @@ export function UpvoteButton({ productId, count, upvoted: upvotedProp, isAuthed:
     e.preventDefault(); // card may be wrapped in a link
     e.stopPropagation();
     if (!isAuthed) {
-      router.push(`/login?next=${encodeURIComponent(pathname)}`);
+      router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
     const next = !shown.upvoted;
@@ -54,7 +53,7 @@ export function UpvoteButton({ productId, count, upvoted: upvotedProp, isAuthed:
         setSettled({ base: count, count: shown.count + (next ? 1 : -1), upvoted: next });
         viewerStore.setUpvoted(productId, next);
       }
-      else if (res.error === "auth") router.push(`/login?next=${encodeURIComponent(pathname)}`);
+      else if (res.error === "auth") router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
       else if (res.error) {
         setNote(res.error);
         window.setTimeout(() => setNote(null), 3500);
