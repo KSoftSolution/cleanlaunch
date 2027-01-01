@@ -2,6 +2,7 @@ import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { TAGS } from "@/lib/cache-tags";
 import { getCategories, getLaunches } from "@/lib/products";
+import { Icon } from "@/components/icon";
 import { EmptyState, ProductCard, ProductList } from "@/components/product-card";
 import { ProductLogo } from "@/components/product-logo";
 import { PageLd } from "@/components/json-ld";
@@ -44,9 +45,9 @@ export async function LaunchesView({ category, home }: { category?: string; home
           </div>
         </div>
         <div className={styles.scene}>
-          {/* The founder, clipped to the winning product. No podium, no astronaut. */}
-          {home && products.length >= 3 && <Astronaut tether="winner" className={styles.flyer} />}
-          {products.length >= 3 && <Podium products={products} />}
+          {/* The founder, clipped to the winning product. The podium always has three steps, so the wire always has an end. */}
+          {home && <Astronaut tether="winner" className={styles.flyer} />}
+          <Podium products={products} />
         </div>
       </header>
 
@@ -112,22 +113,30 @@ function Mix({ products, filtered }: { products: ProductCardData[]; filtered: bo
   );
 }
 
-/** The three most upvoted launches in view, on a small podium (2 · 1 · 3). */
+/** The three most upvoted launches in view, on a small podium (2 · 1 · 3). With fewer launches, the free steps invite the next maker. */
 function Podium({ products }: { products: ProductCardData[] }) {
   const top = [...products].sort((a, b) => b.upvote_count - a.upvote_count).slice(0, 3);
-  const order = [top[1], top[0], top[2]];
+  const order = [2, 1, 3].map((place) => ({ place, p: top[place - 1] }));
   return (
     <figure className={styles.fame}>
     <ol className={styles.podium} aria-label="Most upvoted">
-      {order.map((p) => {
-        const place = top.indexOf(p) + 1;
+      {order.map(({ place, p }) => {
+        const size = place === 1 ? 52 : 40;
         return (
-          <li key={p.id} data-place={place}>
-            <Link href={`/p/${p.slug}`} title={p.name}>
-              <ProductLogo name={p.name} src={p.logo_url} size={place === 1 ? 52 : 40} />
-              <span className={`${styles.name} ugc`}>{p.name}</span>
-              <span className={styles.step}><b>{place}</b><small>▲ {p.upvote_count}</small></span>
-            </Link>
+          <li key={place} data-place={place}>
+            {p ? (
+              <Link href={`/p/${p.slug}`} title={p.name}>
+                <ProductLogo name={p.name} src={p.logo_url} size={size} />
+                <span className={`${styles.name} ugc`}>{p.name}</span>
+                <span className={styles.step}><b>{place}</b><small>▲ {p.upvote_count}</small></span>
+              </Link>
+            ) : (
+              <Link href="/submit" className={styles.free}>
+                <span className={styles.slot} style={{ width: size, height: size }}><Icon name="plus" size={18} /></span>
+                <span className={styles.name}>Your spot</span>
+                <span className={styles.step}><b>{place}</b><small>Open</small></span>
+              </Link>
+            )}
           </li>
         );
       })}

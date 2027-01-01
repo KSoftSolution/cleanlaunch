@@ -8,7 +8,7 @@
 .left { align-self: stretch; align-content: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); min-width: 0; }
 .leftStick { position: sticky; top: 88px; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
 .launchBtn { justify-content: center; }
-.nav { display: grid; gap: 1px; }
+.nav { display: grid; gap: 1px; padding: var(--space-3) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
 .nav p { padding: 0 var(--space-3); margin-bottom: var(--space-1); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
 .nav a { display: flex; align-items: center; gap: var(--space-3); padding: 7px var(--space-3); border-radius: 10px; font-size: var(--text-sm); font-weight: 500; color: var(--text-muted); transition: background 0.15s, color 0.15s; }
 .nav a > span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -135,4 +135,8 @@
   .rail { position: static; min-height: 0; }
   .railStick { position: static; }
   .atom { display: none; }
+}
+/* Small laptops: narrower side columns, so the content isn't squeezed. */
+@media (min-width: 1201px) and (max-width: 1399px) {
+  .shell { grid-template-columns: 220px minmax(0, 1fr) 260px; gap: 24px; }
 }
