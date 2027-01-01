@@ -49,6 +49,7 @@ const LINKS: { path: string; label: string }[] = [
   { path: "/tools", label: "Free tools" },
   { path: "/directories", label: "Directory submissions" },
   { path: "/investors", label: "Investor list" },
+  { path: "/startup-programs", label: "Startup programs" },
   { path: "/explore", label: "Explore products" },
   { path: "/signup", label: "Create an account" },
 ];

@@ -57,6 +57,7 @@ export async function AppShell({ children }: { children: React.ReactNode }) {
     { href: "/tools", label: "Free tools", icon: "wrench", section: true },
     { label: "Site reports", icon: "gauge", children: [{ href: "/seo", label: "SEO report" }, { href: "/ai-report", label: "AI report" }] },
     { href: "/directories", label: "Directories", icon: "satellite" },
+    { href: "/startup-programs", label: "Free credits", icon: "gift" },
     { href: "/investors", label: "Investors", icon: "wallet" },
     { href: "/pricing", label: "Pricing", icon: "tag" },
   ];

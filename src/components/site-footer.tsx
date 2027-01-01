@@ -15,7 +15,7 @@ async function CopyrightYear() {
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   { title: "Product", links: [["/week", "This week"], ["/launches", "Launches"], ["/explore", "Explore"], ["/founders", "Founders"], ["/pricing", "Pricing"]] },
-  { title: "Makers", links: [["/submit", "Launch a product"], ["/directories", "Directories"], ["/directories/autosubmit", "Done-for-you listing"], ["/tools", "Free tools"], ["/seo", "SEO report"], ["/ai-report", "AI report"], ["/investors", "Investors"]] },
+  { title: "Makers", links: [["/submit", "Launch a product"], ["/directories", "Directories"], ["/directories/autosubmit", "Done-for-you listing"], ["/tools", "Free tools"], ["/seo", "SEO report"], ["/ai-report", "AI report"], ["/startup-programs", "Free startup credits"], ["/investors", "Investors"]] },
   { title: "Company", links: [["/about", "About"], ["/faq", "FAQ"], ["/contact", "Contact"], ["/dashboard", "Dashboard"]] },
   { title: "Legal", links: [["/terms", "Terms"], ["/privacy", "Privacy"], ["/refund-policy", "Refunds"], ["/shipping-policy", "Delivery"]] },
 ];

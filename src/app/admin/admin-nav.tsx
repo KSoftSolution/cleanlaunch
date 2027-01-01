@@ -21,6 +21,7 @@ const ITEMS = [
       { href: "/admin/directories/packages", label: "Packages" },
     ],
   },
+  { href: "/admin/programs", label: "Startup programs", icon: "gift" },
   { href: "/admin/email", label: "Email", icon: "mail" },
   { href: "/admin/campaigns", label: "Campaigns", icon: "megaphone" },
   { href: "/admin/waitlist", label: "Waitlist", icon: "rocket" },
