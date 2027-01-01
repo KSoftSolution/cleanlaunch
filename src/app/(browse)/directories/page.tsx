@@ -21,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const count = (await getDirectories()).length;
   return {
     title: "Startup directories to submit your product to",
-    description: `${count || "Dozens of"} launch platforms, software directories, AI directories and communities to list your product on. Filter by price, link type and DR, and track your submissions for free.`,
+    description: `${count || "Dozens of"} launch platforms, software and AI directories and communities to list your product on. Filter by price, link type and DR, and track your submissions.`,
     alternates: { canonical: "/directories" },
   };
 }

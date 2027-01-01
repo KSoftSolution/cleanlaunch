@@ -21,6 +21,20 @@ export function GET() {
         ],
       },
       {
+        identifier: `urn:air:${publisher}:site:llms-full`,
+        displayName: "Launchevo full text guide (llms-full.txt)",
+        type: "text/markdown",
+        url: `${site}/llms-full.txt`,
+        representativeQueries: ["Which startup programs give free credits?", "What do the products on Launchevo do?"],
+      },
+      {
+        identifier: `urn:air:${publisher}:site:facts`,
+        displayName: "Launchevo company facts and prices (JSON)",
+        type: "application/json",
+        url: `${site}/facts.json`,
+        representativeQueries: ["Who runs Launchevo and how do I contact them?", "What does a Premium listing on Launchevo cost?"],
+      },
+      {
         identifier: `urn:air:${publisher}:site:sitemap`,
         displayName: "Launchevo sitemap of public pages",
         type: "application/xml",

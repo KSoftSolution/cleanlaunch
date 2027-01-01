@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { clip } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/icon";
@@ -22,7 +23,7 @@ export async function generateMetadata({ params }: PageProps<"/directories/[slug
   if (!dir) return { title: "Not found", robots: { index: false } };
   return {
     title: `Submit your product to ${dir.name}`,
-    description: `${dir.name}: ${COST_LABEL[dir.cost].toLowerCase()} ${DIRECTORY_GROUPS[dir.category].toLowerCase().replace(/s$/, "")}. ${dir.note}`.slice(0, 300),
+    description: clip(`${dir.name}: ${dir.note.replace(/[.\s]*$/, "")}. Cost: ${COST_LABEL[dir.cost].toLowerCase()}. See what you need before you submit your product, and keep track of it.`, 160),
     alternates: { canonical: `/directories/${dir.slug}` },
   };
 }

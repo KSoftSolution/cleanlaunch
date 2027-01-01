@@ -7,9 +7,10 @@
     repeating-radial-gradient(circle at 100% 100%, transparent 0 46px, rgb(169 156 255 / 0.09) 46px 47px),
     radial-gradient(1px 1px at 10% 16%, #fff, transparent), radial-gradient(1.5px 1.5px at 48% 10%, #cfc8ee, transparent),
     radial-gradient(1px 1px at 30% 86%, #cfc8ee, transparent), radial-gradient(1px 1px at 66% 30%, #fff, transparent),
-    radial-gradient(110% 90% at 100% 100%, #2a1c6b, transparent 70%),
-    linear-gradient(160deg, #0d0a22, #1b1446);
+    radial-gradient(110% 90% at 100% 100%, #1d2b47, transparent 70%),
+    linear-gradient(160deg, #080c17, #121b30);
 }
+.head[data-home] { --moon: 240px; --moon-top: -34px; --moon-right: 24px; }
 .head :focus-visible { outline: 2px solid #c6ff3d; outline-offset: 2px; }
 .intro { display: grid; gap: var(--space-3); min-width: 0; }
 .intro > p { max-width: 46ch; }

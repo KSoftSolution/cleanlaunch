@@ -13,8 +13,8 @@ import { ListSkeleton } from "@/components/skeleton";
 import styles from "./explore.module.css";
 
 export const metadata: Metadata = {
-  title: "Explore",
-  description: "Browse new startup launches as cards or a list.",
+  title: "Explore new startup products",
+  description: "Browse every product launched on Launchevo, as cards or a list. See what each one does, read reviews and upvote the ones you like.",
   alternates: { canonical: "/explore" },
 };
 
@@ -25,7 +25,7 @@ type View = "cards" | "list";
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
   return (
     <AppShell>
-      <PageLd type="CollectionPage" path="/explore" name="Explore" description="Browse new startup launches as cards or a list." />
+      <PageLd type="CollectionPage" path="/explore" name="Explore" description="Browse every product launched on Launchevo, as cards or a list. See what each one does, read reviews and upvote the ones you like." />
       <div className="page-head">
         <h1>Explore</h1>
         <p>Fresh launches from makers around the world. Switch between cards and a list.</p>

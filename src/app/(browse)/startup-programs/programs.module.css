@@ -6,7 +6,7 @@
   background:
     radial-gradient(1px 1px at 8% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 42% 7%, #cfc8ee, transparent),
     radial-gradient(1px 1px at 60% 88%, #fff, transparent), radial-gradient(1px 1px at 96% 30%, #cfc8ee, transparent),
-    linear-gradient(160deg, #0d0a22, #2a1c6b);
+    linear-gradient(160deg, #080c17, #1d2b47);
 }
 .heroText { display: grid; gap: var(--space-3); min-width: 0; }
 .hero h1 { font-size: clamp(2rem, 1.1rem + 2.1vw, 3rem); font-weight: 850; line-height: 1.04; letter-spacing: -0.04em; text-wrap: balance; }

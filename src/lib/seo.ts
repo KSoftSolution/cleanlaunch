@@ -1,5 +1,14 @@
 import type { Metadata } from "next";
 
+/** Shortens user text for a title or description at a word, so search results don't cut it mid-word. */
+export function clip(text: string, max: number): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:–—-]+$/, "")}…`;
+}
+
 /**
  * Open Graph for a page. A page's `openGraph` replaces the layout's whole object (no deep merge) and
  * drops the file-based /opengraph-image, so every page that sets one goes through here.

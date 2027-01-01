@@ -28,7 +28,7 @@ export async function LaunchesView({ category, home }: { category?: string; home
           items={products.slice(0, 10).map((p) => ({ name: p.name, path: `/p/${p.slug}` }))}
         />
       )}
-      <header className={styles.head}>
+      <header className={styles.head} data-home={home || undefined}>
         <DaySky />
         <div className={styles.intro}>
           <p className={styles.kicker}>{home ? "Every founder is an astronaut" : active ? `Category · ${active.name}` : "Launch archive · every mission"}</p>

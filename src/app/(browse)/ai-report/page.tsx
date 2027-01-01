@@ -42,7 +42,7 @@ export default function AiReportPage() {
       />
       <ReportTabs now="/ai-report" />
       <SeoBoard kind="ai">
-        <DaySky />
+        <DaySky moon={false} />
         <div className={styles.scene}>
           <div>
             <span className={board.eyebrow}>AI report</span>

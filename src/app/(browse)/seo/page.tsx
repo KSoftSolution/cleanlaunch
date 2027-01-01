@@ -44,7 +44,7 @@ export default function SeoPage() {
       />
       <ReportTabs now="/seo" />
       <SeoBoard kind="seo" googleSpeed={hasServerEnv("PAGESPEED_API_KEY")}>
-        <DaySky />
+        <DaySky moon={false} />
         <div className={styles.scene}>
           <div>
             <span className={board.eyebrow}>SEO dashboard</span>

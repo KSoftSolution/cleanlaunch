@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { pageOpenGraph } from "@/lib/seo";
+import { clip, pageOpenGraph } from "@/lib/seo";
 import { PageSkeleton } from "@/components/skeleton";
 import { notFound } from "next/navigation";
 import { getProfilePage } from "@/lib/profile-page";
@@ -18,8 +18,8 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
   const { profile } = data;
   const name = profile.full_name ?? profile.username;
   return {
-    title: `${name} (@${profile.username})${profile.headline ? `: ${profile.headline}` : ""}`,
-    description: profile.bio ?? profile.headline ?? `Products launched by ${name} on Launchevo.`,
+    title: clip(`${name} (@${profile.username})${profile.headline ? `: ${profile.headline}` : ""}`, 58),
+    description: clip(profile.bio || profile.headline || `See the products ${name} launched on Launchevo, with upvotes, reviews and links to follow them.`, 160),
     alternates: { canonical: `/u/${profile.username}` },
     openGraph: pageOpenGraph(`/u/${profile.username}`, { type: "profile", title: `${name} on Launchevo` }),
   };

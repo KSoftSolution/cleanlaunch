@@ -8,8 +8,8 @@
   background:
     radial-gradient(1px 1px at 8% 12%, #fff, transparent), radial-gradient(1.5px 1.5px at 38% 8%, #cfc8ee, transparent),
     radial-gradient(1px 1px at 58% 90%, #fff, transparent), radial-gradient(1px 1px at 22% 78%, #cfc8ee, transparent),
-    radial-gradient(120% 90% at 100% 50%, #2a1c6b, transparent 70%),
-    linear-gradient(160deg, #0d0a22, #1b1446);
+    radial-gradient(120% 90% at 100% 50%, #1d2b47, transparent 70%),
+    linear-gradient(160deg, #080c17, #121b30);
 }
 .heroText { display: grid; gap: var(--space-3); min-width: 0; }
 .heroKicker { display: flex; align-items: center; gap: var(--space-2); font: 700 var(--text-xs) / 1 var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: #c6ff3d; }

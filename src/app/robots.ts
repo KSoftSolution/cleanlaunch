@@ -9,7 +9,7 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow: PRIVATE },
-      { userAgent: AI_BOTS, allow: ["/", "/llms.txt"], disallow: PRIVATE },
+      { userAgent: AI_BOTS, allow: "/", disallow: PRIVATE },
     ],
     sitemap: `${base}/sitemap.xml`,
     host: base,

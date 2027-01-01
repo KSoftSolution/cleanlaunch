@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { clip } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getLiveProductPage, getPrivateProductPage, getTopProductSlugs } from "@/lib/product-page";
 import { PageSkeleton } from "@/components/skeleton";
@@ -20,9 +21,9 @@ export async function generateMetadata({ params }: PageProps<"/p/[slug]">): Prom
   // Unpublished pages are private (maker/admin only): never indexed, no details in metadata.
   if (!live) return { title: "Listing not available", robots: { index: false } };
   const { product } = live;
-  const description = [product.tagline, product.problem].filter(Boolean).join(" ").slice(0, 160);
+  const description = clip([product.tagline && product.problem && !/[.!?]$/.test(product.tagline) ? `${product.tagline}.` : product.tagline, product.problem].filter(Boolean).join(" "), 160);
   return {
-    title: `${product.name}: ${product.tagline}`,
+    title: clip(`${product.name}: ${product.tagline}`, 58),
     description,
     keywords: [product.name, product.category?.name, ...(product.tags ?? [])].filter(Boolean) as string[],
     alternates: { canonical: `/p/${product.slug}` },

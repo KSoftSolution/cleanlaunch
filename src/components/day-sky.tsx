@@ -2,10 +2,10 @@ import styles from "./day-sky.module.css";
 
 /**
  * Day backdrop for the page heroes (home, launches, directories, tools): a soft sun and shaded, drifting clouds.
- * Shown only in the light theme (CSS); in dark mode the hero keeps its night scene. Decorative and static, one per page.
+ * Shown only in the light theme (CSS); in dark mode the hero keeps its night scene, with a moon where the sun was on browsing pages (`moon={false}` where art already fills that corner). Decorative and static, one per page.
  * The hero must be `position: relative; isolation: isolate; overflow: hidden`.
  */
-export function DaySky() {
+export function DaySky({ moon = true }: { moon?: boolean }) {
   const cloud = (id: string, puffs: [number, number, number][]) => (
     <g filter="url(#cl-soft)">
       {puffs.map(([cx, cy, r], i) => <circle key={`${id}s${i}`} cx={cx} cy={cy + r * 0.18} r={r} fill="url(#cl-shade)" />)}
@@ -13,6 +13,8 @@ export function DaySky() {
     </g>
   );
   return (
+    <>
+    {moon && <i className={styles.moon} aria-hidden="true" />}
     <svg className={styles.sky} viewBox="0 0 800 400" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
       <defs>
         <radialGradient id="cl-sun" cx="0.5" cy="0.5" r="0.5">
@@ -38,5 +40,6 @@ export function DaySky() {
       <g>{cloud("b", [[650, 150, 18], [676, 138, 26], [708, 144, 22], [732, 156, 15], [690, 160, 18]])}</g>
       <g>{cloud("c", [[380, 340, 20], [410, 324, 30], [448, 330, 26], [476, 344, 18], [428, 350, 20], [356, 350, 13]])}</g>
     </svg>
+    </>
   );
 }

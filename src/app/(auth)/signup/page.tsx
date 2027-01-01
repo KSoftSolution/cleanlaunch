@@ -9,7 +9,7 @@ import styles from "../auth.module.css";
 // Reads the page to return to: rendered per request.
 export const instant = false;
 
-export const metadata: Metadata = { title: "Create account", alternates: { canonical: "/signup" } };
+export const metadata: Metadata = { title: "Create account", description: "Create a free Launchevo account to launch your product, upvote and review new software, and use the website reports.", alternates: { canonical: "/signup" } };
 
 export default async function SignupPage({ searchParams }: PageProps<"/signup">) {
   const next = safeRedirect((await searchParams).next, "");

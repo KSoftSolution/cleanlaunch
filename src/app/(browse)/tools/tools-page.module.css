@@ -15,7 +15,7 @@
     radial-gradient(1px 1px at 3% 4%, #fff, transparent), radial-gradient(1.5px 1.5px at 44% 4%, #cfc8ee, transparent),
     radial-gradient(1px 1px at 52% 22%, #fff, transparent), radial-gradient(1.5px 1.5px at 93% 14%, #fff, transparent),
     radial-gradient(1px 1px at 45% 58%, #cfc8ee, transparent), radial-gradient(1px 1px at 6% 66%, #fff, transparent),
-    linear-gradient(#120c2e, #2a1c6b);
+    linear-gradient(#0a101d, #1d2b47);
 }
 .scene { display: grid; grid-template-columns: minmax(0, 1fr) 270px; align-items: end; }
 .scene > div { align-self: center; padding-block: var(--space-2) var(--space-6); }

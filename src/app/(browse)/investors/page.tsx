@@ -10,7 +10,7 @@ import styles from "./investors.module.css";
 
 export const metadata: Metadata = {
   title: `${INVESTORS.length} investors who back first-time founders`,
-  description: "Pre-seed and seed VCs, accelerators and solo GPs that write first checks to first-time founders. Filter by region, stage and type, with check sizes, sector focus and the partner to contact.",
+  description: "Pre-seed and seed VCs, accelerators and solo GPs that back first-time founders. Filter by region, stage and type, with check sizes and who to contact.",
   alternates: { canonical: "/investors" },
 };
 

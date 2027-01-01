@@ -87,17 +87,25 @@
   }
   h1, h2, h3 { line-height: 1.15; letter-spacing: -0.02em; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-  /* The sky over the browsing pages: clouds by day, stars by night. It fades into the page and scrolls away with it. */
+  /* The sky over the browsing pages: clouds by day, stars and two planets by night. It fades into the page and scrolls away with it. */
   body:has([data-shell])::before {
-    content: ""; position: absolute; inset: 0 0 auto; z-index: -1; height: 760px; pointer-events: none;
+    content: ""; position: absolute; inset: 0 0 auto; z-index: -1; height: 1000px; pointer-events: none;
     background:
-      url("/sky/cloud-1.svg") left clamp(-300px, 50vw - 1060px, 80px) top 60px no-repeat,
+      url("/sky/cloud-1.svg") left clamp(-300px, 50vw - 1060px, 80px) top 96px no-repeat,
       url("/sky/cloud-2.svg") right clamp(-260px, 50vw - 1000px, 100px) top 250px no-repeat,
       url("/sky/cloud-2.svg") left clamp(-340px, 50vw - 1020px, 160px) top 420px no-repeat,
-      linear-gradient(#bcd8f7, #dce9f8 35%, #fbeed9 72%, var(--bg));
+      linear-gradient(#d9e7f6, #e6edf4 22%, #f3efe8 46%, #faf3e8 66%, var(--bg));
   }
   :root[data-theme="dark"] body:has([data-shell])::before {
-    background: url("/sky/stars.svg") 50% 0 repeat-x, linear-gradient(#0b0d2e, #191543 45%, #1a1222 78%, var(--bg));
+    background:
+      url("/sky/planet-1.svg") left clamp(-88px, 50vw - 850px, 220px) top 330px / 150px no-repeat,
+      url("/sky/planet-2.svg") right clamp(-26px, 50vw - 800px, 260px) top 150px / 52px no-repeat,
+      url("/sky/stars.svg") 50% 0 repeat-x,
+      linear-gradient(#070b15, #0c1322 30%, #0d121c 58%, var(--bg));
+  }
+  /* No side margin for the planets on smaller screens: stars only. */
+  @media (max-width: 1200px) {
+    :root[data-theme="dark"] body:has([data-shell])::before { background: url("/sky/stars.svg") 50% 0 repeat-x, linear-gradient(#070b15, #0c1322 30%, #0d121c 58%, var(--bg)); }
   }
   @media print { body:has([data-shell])::before { display: none; } }
   ::selection { background: var(--brand); color: var(--brand-contrast); }

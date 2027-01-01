@@ -572,7 +572,7 @@ export const TOOLS = [
     name: "Hashtag generator",
     summary: "Turn your post into hashtags for X, LinkedIn or Instagram.",
     sample: "#buildinpublic #saas",
-    seo: { title: "Hashtag generator for launch posts on X, LinkedIn and Instagram", description: "Paste your post or product description and get hashtags sized for X, LinkedIn or Instagram. Free, runs in your browser." },
+    seo: { title: "Hashtag generator for X, LinkedIn and Instagram", description: "Paste your post or product description and get hashtags sized for X, LinkedIn or Instagram. Free, runs in your browser." },
     faq: [
       ["How are the hashtags picked?", "Your most repeated words, plus a few common maker tags."],
       ["How many should I use?", "Two or three on X, three to five on LinkedIn, and fifteen or fewer on Instagram."],
@@ -628,7 +628,7 @@ export const TOOLS = [
     name: "Case converter",
     summary: "Switch text between upper, lower, title, camelCase, snake_case and more.",
     sample: "launch-day-checklist",
-    seo: { title: "Case converter: title case, camelCase, snake_case, kebab-case", description: "Convert text to upper case, lower case, title case, sentence case, camelCase, PascalCase, snake_case, kebab-case and CONSTANT_CASE. Free." },
+    seo: { title: "Case converter: title, camelCase, snake_case, kebab", description: "Convert text to upper case, lower case, title case, sentence case, camelCase, PascalCase, snake_case, kebab-case and CONSTANT_CASE. Free." },
     faq: [
       ["Is my text sent anywhere?", "No. It stays in your browser."],
       ["Which cases are included?", "Nine: upper, lower, title, sentence, camel, Pascal, snake, kebab and constant case."],
