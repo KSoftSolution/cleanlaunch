@@ -4,10 +4,11 @@ import { useActionState, useId } from "react";
 import { subscribe } from "@/app/newsletter-actions";
 import { Icon } from "@/components/icon";
 import styles from "./site-footer.module.css";
+import { keepPage } from "@/lib/keep-page";
 
 /** `size="lg"`: one pill-shaped field with the button inside (for feature bands). */
 export function NewsletterForm({ size = "sm" }: { size?: "sm" | "lg" }) {
-  const [state, action, pending] = useActionState(subscribe, {});
+  const [state, action, pending] = useActionState(keepPage(subscribe), {});
   const id = useId();
   if (state.ok) {
     return <p className={styles.nlDone} role="status"><Icon name="check" size={18} />Almost done: check your inbox and confirm your email.</p>;

@@ -32,6 +32,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         {/* Apply the saved theme before first paint (no light/dark flash). */}
         <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}` }} />
+        {/* Chrome's page translation swaps text nodes, and React then crashes removing a node that moved. Skip those instead. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(p){var r=p.removeChild,i=p.insertBefore;p.removeChild=function(c){return c&&c.parentNode!==this?c:r.apply(this,arguments)};p.insertBefore=function(n,b){return b&&b.parentNode!==this?i.call(this,n,null):i.apply(this,arguments)}})(Node.prototype)` }} />
         {/* Warm up the connection to image storage before the first logo/screenshot request. */}
         {/* Agentic Resource Discovery: machine-readable resources for AI agents. */}
         <link rel="ard" href="/.well-known/ard.json" type="application/json" />

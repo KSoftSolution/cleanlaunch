@@ -6,6 +6,7 @@ import { toggleUpvote } from "@/app/products/actions";
 import { useViewer, viewerStore } from "@/components/viewer";
 import { playChime } from "@/lib/chime";
 import styles from "./upvote-button.module.css";
+import { noAnswer } from "@/lib/keep-page";
 
 type Props = {
   productId: string;
@@ -48,7 +49,8 @@ export function UpvoteButton({ productId, count, upvoted: upvotedProp, isAuthed:
     if (next) playChime("rise");
     startTransition(async () => {
       setOptimistic(null);
-      const res = await toggleUpvote(productId, next);
+      // A lost connection must not replace the page with the error screen.
+      const res = await toggleUpvote(productId, next).catch((e: unknown) => ({ ok: false, error: noAnswer(e) }));
       if (res.ok) {
         setSettled({ base: count, count: shown.count + (next ? 1 : -1), upvoted: next });
         viewerStore.setUpvoted(productId, next);

@@ -2,9 +2,10 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { addComment, type ActionState } from "@/app/products/actions";
+import { keepPage } from "@/lib/keep-page";
 
 export function CommentForm({ productId, slug }: { productId: string; slug: string }) {
-  const [state, action, pending] = useActionState<ActionState, FormData>(addComment, {});
+  const [state, action, pending] = useActionState<ActionState, FormData>(keepPage(addComment), {});
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {

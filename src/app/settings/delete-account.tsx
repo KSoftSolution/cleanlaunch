@@ -3,10 +3,11 @@
 import { useActionState, useState } from "react";
 import { deleteAccount } from "./actions";
 import styles from "./settings.module.css";
+import { keepPage } from "@/lib/keep-page";
 
 /** Danger zone: the maker types their email, then the account and its data are deleted for good. */
 export function DeleteAccount({ email }: { email: string }) {
-  const [state, action, pending] = useActionState(deleteAccount, {});
+  const [state, action, pending] = useActionState(keepPage(deleteAccount), {});
   const [typed, setTyped] = useState("");
   return (
     <form action={action} style={{ display: "grid", gap: "var(--space-3)" }}>

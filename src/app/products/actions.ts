@@ -86,14 +86,18 @@ export async function submitProduct(_prev: ActionState, formData: FormData): Pro
     return fail({ fieldErrors: { website_url: [dup.status === "approved" ? `This website is already listed as ${dup.name} (/p/${dup.slug}).` : "This website is already listed on Launchevo."] } });
   }
 
+  // The same maker sending the same website again: a retry after a lost connection, so the first one counts.
+  const supabase = await createClient();
+  const { data: waiting } = await supabase.from("products").select("website_url").eq("maker_id", user.id).eq("status", "pending").limit(20);
+  const key = siteKey(parsed.data.website_url);
+  if (key && (waiting ?? []).some((p) => siteKey(p.website_url as string) === key)) redirect("/dashboard?submitted=1");
+
   const logo = formData.get("logo");
   const logoFile = logo instanceof File && logo.size > 0 ? logo : null;
   if (logoFile) {
     const logoError = await validateLogo(logoFile);
     if (logoError) return fail({ fieldErrors: { logo: [logoError] } });
   }
-
-  const supabase = await createClient();
 
   // Upload logo into the user's own folder (enforced by storage RLS).
   let logo_url: string | null = null;

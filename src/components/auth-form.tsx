@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useState } from "react";
 import type { FormState } from "@/app/(auth)/actions";
 import styles from "./auth-form.module.css";
+import { keepPage } from "@/lib/keep-page";
 
 type Field = {
   name: string;
@@ -22,7 +23,7 @@ type Props = {
 };
 
 export function AuthForm({ action, fields, submitLabel, pendingLabel = "Please wait…", hidden }: Props) {
-  const [state, formAction, pending] = useActionState(action, {});
+  const [state, formAction, pending] = useActionState(keepPage(action), {});
   // Same-origin path only (the server already ran it through safeRedirect).
   useEffect(() => {
     if (state.redirectTo?.startsWith("/") && !state.redirectTo.startsWith("//")) window.location.assign(state.redirectTo);

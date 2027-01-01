@@ -7,6 +7,7 @@ import { Icon, type IconName } from "@/components/icon";
 import { MIN_INTERESTS } from "@/lib/onboarding";
 import { completeOnboarding } from "./actions";
 import styles from "./welcome.module.css";
+import { keepPage } from "@/lib/keep-page";
 
 const PERSONAS: { value: "maker" | "explorer" | "both"; icon: IconName; title: string; text: string }[] = [
   { value: "maker", icon: "rocket", title: "I build products", text: "Launch, collect upvotes and feedback" },
@@ -15,7 +16,7 @@ const PERSONAS: { value: "maker" | "explorer" | "both"; icon: IconName; title: s
 ];
 
 export function OnboardingForm({ profile, categories }: { profile: OnboardingProfile | null; categories: Category[] }) {
-  const [state, action, pending] = useActionState(completeOnboarding, {});
+  const [state, action, pending] = useActionState(keepPage(completeOnboarding), {});
   const v = state.values;
   const done = !!state.redirectTo;
   useEffect(() => {

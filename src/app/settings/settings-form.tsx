@@ -7,13 +7,14 @@ import { AvatarField } from "@/components/avatar-field";
 import { SOCIALS, type SocialKey } from "@/lib/socials";
 import { updateProfile } from "./actions";
 import styles from "./settings.module.css";
+import { keepPage } from "@/lib/keep-page";
 
 type Values = {
   full_name: string; username: string; bio: string; headline: string; location: string;
 } & Record<SocialKey, string>;
 
 export function SettingsForm({ initial, avatar }: { initial: Values; avatar: string | null }) {
-  const [state, action, pending] = useActionState<ActionState, FormData>(updateProfile, {});
+  const [state, action, pending] = useActionState<ActionState, FormData>(keepPage(updateProfile), {});
   const fe = state.fieldErrors ?? {};
   const v = (state.values as Values | undefined) ?? initial;
   const k = state.values ? JSON.stringify(state.values) : "init";

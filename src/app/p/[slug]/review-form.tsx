@@ -3,9 +3,10 @@
 import { useActionState } from "react";
 import { saveReview } from "./extras-actions";
 import styles from "./product.module.css";
+import { keepPage } from "@/lib/keep-page";
 
 export function ReviewForm({ productId, slug, existing }: { productId: string; slug: string; existing: { rating: number; body: string | null } | null }) {
-  const [state, action, pending] = useActionState(saveReview, {});
+  const [state, action, pending] = useActionState(keepPage(saveReview), {});
   const rating = state.values?.rating ?? String(existing?.rating ?? "");
   const body = state.values?.body ?? existing?.body ?? "";
 

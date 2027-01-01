@@ -5,12 +5,13 @@ import { useSearchParams } from "next/navigation";
 import { joinWaitlist, type JoinState } from "./actions";
 import { CopyButton } from "@/components/copy-button";
 import styles from "./launch.module.css";
+import { keepPage } from "@/lib/keep-page";
 
 /** Email capture. Reads ?ref= (the friend who invited them) on the client so the page stays static. */
 export function WaitlistForm({ id }: { id: string }) {
   const sp = useSearchParams();
   const ref = sp.get("ref") ?? "";
-  const [state, action, pending] = useActionState<JoinState, FormData>(joinWaitlist, {});
+  const [state, action, pending] = useActionState<JoinState, FormData>(keepPage(joinWaitlist), {});
   // Joined: the hero rocket lifts off (pure CSS, keyed on this attribute).
   useEffect(() => {
     if (!state.ok) return;

@@ -10,6 +10,8 @@ import { KIT_HANDOFF_KEY, parseKitHandoff } from "@/lib/tools/kit-handoff";
 import { autofillFromWebsite } from "./autofill-actions";
 import { clearDraft, loadDraft, saveDraft } from "./draft-actions";
 import styles from "./submit.module.css";
+import { unstable_isUnrecognizedActionError, unstable_rethrow } from "next/navigation";
+import { noAnswer } from "@/lib/keep-page";
 
 const MAX_LOGO = 1024 * 1024;
 const DRAFT_KEY = "cl:submit-draft:v1";
@@ -117,11 +119,30 @@ export function SubmitForm({ categories, onSubmit = submitProduct, initial, scre
     if (isNew) loadDraft().then(setAccountDraft).catch(() => {}).finally(() => setDraftsKnown(true));
   }, [isNew]);
   const draftAt = (d: string | null) => { try { return d ? Number(JSON.parse(d).at) || 0 : -1; } catch { return -1; } };
+  const sentLogo = useRef<File | null>(null);
   const savedDraft = draftAt(accountDraft) > draftAt(localDraft) ? accountDraft : localDraft;
 
   const [state, action, pending] = useActionState(async (prev: ActionState, formData: FormData) => {
-    const result = await onSubmit(prev, formData);
-    if (result.values) setPreview(initial?.logo_url ?? null); // file inputs can't be refilled after reset
+    let result: ActionState;
+    try {
+      // A phone can lose its connection after the product was saved. Sending a new one again is safe: the server
+      // recognises the maker's own submission and moves on, so they see "Submitted" and not an error.
+      result = await onSubmit(prev, formData).catch(async (error: unknown) => {
+        unstable_rethrow(error); // the redirect after a successful save
+        if (!isNew || unstable_isUnrecognizedActionError(error)) throw error;
+        await new Promise((done) => setTimeout(done, 2000));
+        return onSubmit(prev, formData);
+      });
+    } catch (error) {
+      unstable_rethrow(error);
+      console.error(error);
+      if (isNew) localStorage.setItem(DRAFT_KEY, JSON.stringify({ at: Date.now(), data })); // removed on submit: bring it back
+      result = { error: `${noAnswer(error)} Everything you typed is saved.` };
+    }
+    // The browser empties file inputs after a submit: put the logo back unless it was the problem.
+    const logo = formData.get("logo");
+    if (logo instanceof File && logo.size > 0 && !result.fieldErrors?.logo) sentLogo.current = logo;
+    else if (result.values) setPreview(initial?.logo_url ?? null);
     if (result.fieldErrors) {
       const bad = Object.keys(result.fieldErrors);
       const first = STEPS.findIndex((s) => s.fields.some((f) => bad.includes(f)));
@@ -129,6 +150,17 @@ export function SubmitForm({ categories, onSubmit = submitProduct, initial, scre
     }
     return result;
   }, {});
+  // Runs after the browser's own form reset, which is part of showing the new state.
+  useEffect(() => {
+    const logo = sentLogo.current;
+    sentLogo.current = null;
+    if (!logo || !logoInput.current || logoInput.current.files?.length) return;
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(logo);
+      logoInput.current.files = dt.files;
+    } catch { /* very old browsers: the maker picks the logo again */ }
+  }, [state]);
 
   // Autosave new submissions (debounced) so nothing is lost on refresh.
   useEffect(() => {

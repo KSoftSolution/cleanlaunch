@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useState } from "react";
+import { noAnswer } from "@/lib/keep-page";
 import { resendConfirmation, type FormState } from "../actions";
 
 const COOLDOWN_SECONDS = 60; // matches Supabase's default per-email rate limit
@@ -8,7 +9,7 @@ const COOLDOWN_SECONDS = 60; // matches Supabase's default per-email rate limit
 export function ResendButton() {
   const [cooldown, setCooldown] = useState(0);
   const [state, action, pending] = useActionState<FormState>(async () => {
-    const result = await resendConfirmation();
+    const result = await resendConfirmation().catch((e: unknown): FormState => ({ error: noAnswer(e) }));
     if (result.success) setCooldown(COOLDOWN_SECONDS); // start cooldown after a successful send
     return result;
   }, {});

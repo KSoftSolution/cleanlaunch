@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from "react";
 import { Icon } from "@/components/icon";
 import { addExistingListing, type AddState } from "./actions";
 import styles from "./backlinks.module.css";
+import { keepPage } from "@/lib/keep-page";
 
 /** "Already listed somewhere?": add a listing made before Launchevo, on a known directory or any site. */
 export function AddListing({ directories, products, productId }: {
@@ -15,7 +16,7 @@ export function AddListing({ directories, products, productId }: {
   const [choice, setChoice] = useState("");
   const form = useRef<HTMLFormElement>(null);
   const [state, action, pending] = useActionState<AddState, FormData>(async (prev, data) => {
-    const res = await addExistingListing(prev, data);
+    const res = await keepPage(addExistingListing)(prev, data);
     if (res.ok) { form.current?.reset(); setChoice(""); }
     return res;
   }, {});
