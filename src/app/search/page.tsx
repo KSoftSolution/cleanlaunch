@@ -14,11 +14,12 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.slice(0, 80) : "";
 
-  const [user, results] = await Promise.all([getUser(), q ? searchProductCards(q) : Promise.resolve([])]);
+  const [user, { results, categories }] = await Promise.all([getUser(), q ? searchProductCards(q) : Promise.resolve({ results: [], categories: [] })]);
   const upvoted = await getUpvotedIds(user?.id, results.map((p) => p.id));
 
   return (
     <div className="container page" style={{ maxWidth: 860 }}>
+      <h1 className="sr-only">Search products</h1>
       {/* Plain GET form: works without JavaScript, shareable URLs. */}
       <form action="/search" role="search" style={{ display: "flex", gap: "var(--space-2)" }}>
         <label htmlFor="q" className="sr-only">Search products</label>
@@ -31,6 +32,11 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         <p className="muted">
           {results.length} result{results.length === 1 ? "" : "s"} for &ldquo;{q}&rdquo;
         </p>
+      )}
+      {categories.length > 0 && (
+        <nav className="chip-row" aria-label="Matching categories">
+          {categories.map((c) => <Link key={c.slug} href={`/launches/${c.slug}`} className="chip">All in {c.name} <span className="muted">{c.count}</span></Link>)}
+        </nav>
       )}
 
       {q && results.length === 0 ? (

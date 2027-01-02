@@ -217,6 +217,13 @@ export async function getListingDetails(id: string): Promise<ListingDetails | nu
   return data as ListingDetails | null;
 }
 
+/** The category name a maker typed under "Other", waiting for an admin. Null before migration 0047. */
+export async function getRequestedCategory(id: string): Promise<string | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("products").select("custom_category").eq("id", id).maybeSingle();
+  return (data?.custom_category as string | null | undefined) ?? null;
+}
+
 export type PackageProduct = {
   id: string; slug: string; name: string; logo_url: string | null; status: ProductStatus;
   is_premium: boolean; premium_since: string | null;

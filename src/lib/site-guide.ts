@@ -12,6 +12,7 @@ import { getCategoriesWithCounts } from "@/lib/home";
 import { INVESTORS } from "@/lib/investors-data";
 import { getPricing } from "@/lib/plans";
 import { AD_PLACEMENTS, CURRENCY } from "@/lib/pricing";
+import { ALT_CHECKED_ON, PAID_TOOLS, PROJECT_COUNT } from "@/lib/alternatives-data";
 import { CHECKED_ON, PROGRAMS } from "@/lib/programs-data";
 import { getSiteSettings } from "@/lib/site-settings";
 import { publicDb } from "@/lib/supabase/public";
@@ -81,6 +82,7 @@ function keyPages(directories: number) {
     `[Create an account](${site}/signup): the first step to launch a product`,
   ]) + `\n\n## Resources for founders\n` + list([
     `[Free startup credits](${site}/startup-programs): ${PROGRAMS.length} programs with credits, tools and funding, and who can apply`,
+    `[Open source alternatives](${site}/alternatives): ${PROJECT_COUNT} projects that can replace ${PAID_TOOLS.length} paid tools`,
     `[Startup directories](${site}/directories): ${directories ? `${directories} ` : ""}places to list a product, with price and link type`,
     `[Done-for-you submissions](${site}/directories/autosubmit): we submit a product to directories by hand`,
     `[Investors](${site}/investors): ${INVESTORS.length} investors who back first-time founders`,
@@ -185,6 +187,11 @@ ${list(REPORTS)}
 ## Free tools
 ${list(TOOLS.map((t) => `[${t.name}](${site}/tools/${t.slug}): ${t.summary}`))}
 
+## Open source alternatives to paid software
+Read from GitHub on ${ALT_CHECKED_ON}. Most GitHub stars first.
+
+${list(PAID_TOOLS.map((t) => `[${t.name} alternatives](${site}/alternatives/${t.slug}): ${t.projects.filter((p) => p.licence).map((p) => p.name).join(", ")}`))}
+
 ## Startup programs with free credits and funding
 Checked on ${CHECKED_ON}. Each company decides who gets in, and offers change. Who can apply is on ${site}/startup-programs
 
@@ -219,6 +226,7 @@ export async function buildFacts(): Promise<Record<string, unknown>> {
     categories: categories.map((c) => c.name),
     resources: {
       freeTools: { count: TOOLS.length, url: `${site}/tools` },
+      openSourceAlternatives: { paidTools: PAID_TOOLS.length, projects: PROJECT_COUNT, checkedOn: ALT_CHECKED_ON, url: `${site}/alternatives` },
       startupPrograms: { count: PROGRAMS.length, checkedOn: CHECKED_ON, url: `${site}/startup-programs` },
       ...(directories.length ? { startupDirectories: { count: directories.length, url: `${site}/directories` } } : {}),
       investors: { count: INVESTORS.length, url: `${site}/investors` },

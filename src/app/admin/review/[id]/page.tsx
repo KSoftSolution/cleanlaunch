@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getAdminProduct, getListingDetails, getMakerHistory } from "@/lib/admin";
-import { getProductExtras } from "@/lib/products";
+import { getAdminProduct, getListingDetails, getMakerHistory, getRequestedCategory } from "@/lib/admin";
+import { getCategories, getProductExtras } from "@/lib/products";
 import { getSiteSettings } from "@/lib/site-settings";
 import { Icon } from "@/components/icon";
 import Image from "next/image";
@@ -9,6 +9,7 @@ import { timeAgo, todayUTC } from "@/lib/format";
 import { STATUS_LABEL } from "@/lib/types";
 import { ProductLogo } from "@/components/product-logo";
 import { ReviewForm } from "./review-form";
+import { CategoryForm } from "./category-form";
 import styles from "@/components/console.module.css";
 
 // Per-visitor page (session, search query or one-time token): rendered per request, never prerendered.
@@ -24,8 +25,10 @@ const DONE: Record<string, string> = {
 
 export default async function ReviewDetailPage({ params, searchParams }: PageProps<"/admin/review/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const [product, details, { requirePlan }] = await Promise.all([getAdminProduct(id), getListingDetails(id), getSiteSettings()]);
+  const [product, details, { requirePlan }, categories] = await Promise.all([getAdminProduct(id), getListingDetails(id), getSiteSettings(), getCategories()]);
   if (!product) notFound();
+  const requested = await getRequestedCategory(product.id);
+  const categoryId = categories.find((c) => c.slug === product.category?.slug)?.id ?? null;
   const [history, { media }] = await Promise.all([getMakerHistory(product.maker_id, product.id), getProductExtras(product.id)]);
   const isUrl = (v: string) => /^https:\/\//.test(v);
   const done = typeof sp.done === "string" ? DONE[sp.done] : undefined;
@@ -63,7 +66,7 @@ export default async function ReviewDetailPage({ params, searchParams }: PagePro
                 </a>
                 {!product.website_url.startsWith("https://") && <span className="badge" data-status="rejected">Not HTTPS</span>}
               </dd>
-              <dt>Category</dt><dd>{product.category?.name ?? "None"}</dd>
+              <dt>Category</dt><dd><CategoryForm key={`${product.id}-${categoryId}-${requested}`} productId={product.id} categories={categories} current={categoryId} requested={requested} /></dd>
               <dt>Submitted</dt><dd>{timeAgo(product.submitted_at)} ({product.submitted_at.slice(0, 16).replace("T", " ")} UTC)</dd>
               <dt>Public URL</dt><dd>/p/{product.slug}</dd>
             </dl>
@@ -151,7 +154,7 @@ export default async function ReviewDetailPage({ params, searchParams }: PagePro
 
         <aside className={styles.decision}>
           {product.status === "pending" ? (
-            <ReviewForm productId={product.id} today={todayUTC()} productName={product.name} requirePlan={requirePlan} />
+            <ReviewForm productId={product.id} today={todayUTC()} productName={product.name} requirePlan={requirePlan} needsCategory={!product.category} />
           ) : (
             <div className="panel">
               <p className="muted">

@@ -103,8 +103,14 @@
 /* Auth buttons never break onto two lines. */
 .actions :global(.btn) { white-space: nowrap; }
 /* Signed in on a small phone: logo, three icons, Launch and avatar must fit in 360px. */
-@media (max-width: 400px) { .inner { gap: var(--space-2); } .actions { gap: var(--space-1); } .actions :global(.btn) { padding-inline: var(--space-3); } }
-@media (max-width: 340px) { .actions { gap: 0; } .actions .iconBtn { width: 32px; height: 32px; } .actions :global(.btn) { padding-inline: var(--space-2); } }
+@media (max-width: 480px) { .inner { gap: var(--space-2); } .actions { gap: var(--space-1); } .actions :global(.btn) { padding-inline: var(--space-3); } }
+@media (max-width: 400px) {
+  .inner { gap: var(--space-1); }
+  .logo { flex: none; } .logo :global(.lv-logo) { font-size: 17px; }
+  .actions { gap: 2px; } .actions > * { flex: none; }
+  .actions :global(.btn) { padding-inline: 7px; font-size: 13px; } .actions .iconBtn { width: 29px; }
+}
+@media (max-width: 340px) { .actions { gap: 0; } .actions .iconBtn { width: 26px; height: 32px; } .actions :global(.btn) { padding-inline: 7px; } }
 
 .searchPill {
   display: flex; align-items: center; gap: var(--space-2);
@@ -118,12 +124,13 @@
 @media (max-width: 900px) { .searchPill kbd { display: none; } } /* no room for it beside the menu */
 button.iconBtn { border: 0; background: none; cursor: pointer; }
 @media (max-width: 760px) {
-  .searchSlot { justify-content: flex-end; }
-  .searchPill { width: 38px; padding: 0; justify-content: center; }
-  .searchPill > span, .searchPill kbd { display: none; }
+  .searchSlot { justify-content: flex-end; min-width: 36px; } /* never squeezed away by the buttons */
+  .searchPill { width: 36px; height: 36px; flex: none; padding: 0; justify-content: center; }
+  .searchPill > span:not(:global(.sr-only)), .searchPill kbd { display: none; }
 }
 
 
+@media (max-width: 355px) { .searchPill { display: none; } } /* no room on the smallest phones */
 /* On wide screens the AppShell's left sidebar carries the navigation. */
 @media (min-width: 1201px) {
   :global(body:has([data-shell])) .nav { display: none; }

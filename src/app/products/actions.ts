@@ -7,7 +7,8 @@ import { revalidateProduct } from "@/lib/revalidate";
 import { userTag } from "@/lib/cache-tags";
 import { TAGS } from "@/lib/cache-tags";
 import { createClient } from "@/lib/supabase/server";
-import { getProfileRole } from "@/lib/products";
+import { getCategories, getProfileRole } from "@/lib/products";
+import { sameCategory } from "@/lib/categories";
 import { getUser } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import { alertAdmin, notifyUser } from "@/lib/notify";
@@ -63,6 +64,15 @@ async function syncScreenshots(supabase: Awaited<ReturnType<typeof createClient>
   return null;
 }
 
+/** "Other" with a name we already have ("Fintech") goes straight to that category. */
+async function placeCategory<T extends { category_id: number | null; custom_category: string | null }>(data: T): Promise<T> {
+  const known = data.custom_category ? sameCategory(data.custom_category, await getCategories()) : null;
+  return known ? { ...data, category_id: known.id, custom_category: null } : data;
+}
+/** PostgREST: the custom_category column isn't there yet (migration 0047). */
+const NO_COLUMN = "PGRST204";
+const PICK_ONE = { fieldErrors: { category_id: ["Please pick the closest category from the list for now."] } };
+
 export type ActionState = {
   error?: string;
   success?: string;
@@ -114,6 +124,8 @@ export async function submitProduct(_prev: ActionState, formData: FormData): Pro
     logo_url = supabase.storage.from("product-logos").getPublicUrl(path).data.publicUrl;
   }
 
+  const { custom_category, ...fields } = await placeCategory(parsed.data);
+
   // Unique slug: try the clean one first, then add a short random suffix.
   const base = slugify(parsed.data.name) || "product";
   for (let attempt = 0; attempt < 3; attempt++) {
@@ -121,8 +133,9 @@ export async function submitProduct(_prev: ActionState, formData: FormData): Pro
     const { data: created, error } = await supabase
       .from("products")
       .insert({
-        ...parsed.data,
-        description: parsed.data.description || null,
+        ...fields,
+        ...(custom_category ? { custom_category } : {}),
+        description: fields.description || null,
         slug,
         logo_url,
         maker_id: user.id,
@@ -152,6 +165,7 @@ export async function submitProduct(_prev: ActionState, formData: FormData): Pro
     if (error.code === "P0001") {
       return fail({ error: error.message.includes("waiting") ? "You already have 3 products waiting for review. Please wait for a decision first." : "You've hit today's submission limit. Try again tomorrow." });
     }
+    if (error.code === NO_COLUMN && custom_category) return fail(PICK_ONE);
     if (error.code !== "23505") {
       console.error("[product.insert]", error.code, error.message);
       return fail({ error: "Could not submit your product. Please try again." });
@@ -173,7 +187,7 @@ export async function updateProduct(productId: string, _prev: ActionState, formD
   const supabase = await createClient();
   const { data: current } = await supabase
     .from("products")
-    .select("id, slug, maker_id, status, name, website_url")
+    .select("id, slug, maker_id, status, name, website_url, category_id")
     .eq("id", productId)
     .maybeSingle();
   const isOwner = current?.maker_id === user.id;
@@ -209,15 +223,24 @@ export async function updateProduct(productId: string, _prev: ActionState, formD
     logo_url = supabase.storage.from("product-logos").getPublicUrl(path).data.publicUrl;
   }
 
-  const { error } = await supabase
+  const { custom_category, ...fields } = await placeCategory(parsed.data);
+  const save = (extra: { custom_category?: string | null }) => supabase
     .from("products")
     .update({
-      ...parsed.data,
-      description: parsed.data.description || null,
+      ...fields,
+      // Asking for a new category doesn't take the listing out of the one it is in.
+      category_id: fields.category_id ?? current.category_id,
+      ...extra,
+      description: fields.description || null,
       ...(logo_url ? { logo_url } : {}),
       ...(resubmit || relist ? { status: "pending" } : {}),
     })
     .eq("id", productId);
+  let { error } = await save({ custom_category });
+  if (error?.code === NO_COLUMN) {
+    if (custom_category) return fail(PICK_ONE);
+    ({ error } = await save({}));
+  }
   if (error) {
     console.error("[product.update]", error.code, error.message);
     return fail({ error: "Could not save changes." });
@@ -246,6 +269,9 @@ export async function updateProduct(productId: string, _prev: ActionState, formD
       ].join("\n"),
       PRODUCT_URL: `/p/${current.slug}`,
     });
+  }
+  if (custom_category && isOwner && current.status === "approved" && !flagged) {
+    alertAdmin("admin-listing-edited", { PRODUCT: fields.name, CHANGES: `Asked for a new category: ${custom_category}`, PRODUCT_URL: `/admin/review/${current.id}` });
   }
   if (resubmit) {
     alertAdmin("admin-resubmitted", { PRODUCT: parsed.data.name, REVIEW_URL: "/admin/review" });

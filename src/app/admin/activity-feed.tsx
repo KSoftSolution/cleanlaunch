@@ -11,6 +11,7 @@ const LABELS: Record<string, [IconName, string]> = {
   "product.unfeature": ["star", "unfeatured"],
   "product.unpublish": ["pause", "unpublished"],
   "product.restore": ["undo", "restored"],
+  "product.category": ["tag", "changed the category of"],
   "product.message": ["mail", "messaged maker of"],
   "product.premium": ["trophy", "toggled Premium for"],
   "user.ban": ["ban", "banned"],

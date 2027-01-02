@@ -31,7 +31,7 @@ export function NotificationList({ items, compact = false }: { items: Notificati
               <div className={styles.notifTop}>
                 {n.link ? <Link href={n.link} className={`${styles.notifTitle} ugc`}>{n.title}</Link> : <strong className={`${styles.notifTitle} ugc`}>{n.title}</strong>}
                 <time dateTime={n.created_at} className={styles.notifTime}>
-                  {!n.read_at && <span className={styles.dot} aria-label="Unread" />}
+                  {!n.read_at && <span className={styles.dot} role="img" aria-label="Unread" />}
                   {timeAgo(n.created_at)}
                 </time>
               </div>

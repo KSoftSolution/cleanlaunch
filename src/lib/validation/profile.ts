@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { MIN_INTERESTS } from "@/lib/onboarding";
+import { MAX_INTERESTS, MIN_INTERESTS } from "@/lib/onboarding";
 import { SOCIALS, cleanSocialUrl, type SocialKey } from "@/lib/socials";
 
 const RESERVED = new Set(["admin", "root", "support", "help", "launchevo", "api", "settings", "dashboard", "login", "signup"]);
@@ -53,6 +53,6 @@ export const onboardingSchema = z.object({
     .regex(/^[a-z0-9_]{3,30}$/, "3-30 characters: lowercase letters, numbers, underscores")
     .refine((u) => !RESERVED.has(u), "That username is reserved"),
   persona: z.enum(["maker", "explorer", "both"], { message: "Pick what brings you here" }),
-  interests: z.array(z.string().regex(/^[a-z0-9-]{1,40}$/)).min(MIN_INTERESTS, `Pick at least ${MIN_INTERESTS} topics`).max(12),
+  interests: z.array(z.string().regex(/^[a-z0-9-]{1,40}$/)).min(MIN_INTERESTS, `Pick at least ${MIN_INTERESTS} topics`).max(MAX_INTERESTS),
   bio: profileSchema.shape.bio,
 });

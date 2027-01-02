@@ -69,6 +69,7 @@ export default function AboutPage() {
       ]}
     >
       <PageLd type="AboutPage" path="/about" name="About Launchevo" description={description} />
+      <h2 className="sr-only">What we help with</h2>
       <div className={styles.cards}>
         {PILLARS.map((p) => (
           <div key={p.title} className={styles.card}>

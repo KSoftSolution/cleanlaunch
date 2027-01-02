@@ -3,7 +3,8 @@
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { submitProduct, type ActionState } from "@/app/products/actions";
 import type { Category } from "@/lib/types";
-import { PLATFORMS, PRICING_MODELS } from "@/lib/validation/product";
+import { PLATFORMS, PRICING_MODELS } from "@/lib/product-options";
+import { MAX_CUSTOM_CATEGORY, OTHER_CATEGORY, sameCategory } from "@/lib/categories";
 import { Icon, type IconName } from "@/components/icon";
 import { ScreenshotPicker } from "@/components/screenshot-picker";
 import { KIT_HANDOFF_KEY, parseKitHandoff } from "@/lib/tools/kit-handoff";
@@ -22,6 +23,7 @@ export type ProductFormInitial = {
   description: string;
   website_url: string;
   category_id: string;
+  custom_category?: string;
   logo_url: string | null;
   problem?: string;
   audience?: string;
@@ -41,13 +43,13 @@ export type ProductFormInitial = {
 type Data = Required<Omit<ProductFormInitial, "logo_url">>;
 
 const EMPTY: Data = {
-  name: "", tagline: "", description: "", website_url: "", category_id: "", problem: "", audience: "",
+  name: "", tagline: "", description: "", website_url: "", category_id: "", custom_category: "", problem: "", audience: "",
   features: ["", "", ""], pricing_model: "", pricing_note: "", platforms: [], tags: "", video_url: "",
   x_url: "", linkedin_url: "", github_url: "", maker_comment: "", preferred_launch_date: "",
 };
 
 const STEPS: { title: string; hint: string; icon: IconName; fields: string[] }[] = [
-  { title: "Basics", hint: "Name, link and logo", icon: "box", fields: ["name", "tagline", "website_url", "category_id", "logo"] },
+  { title: "Basics", hint: "Name, link and logo", icon: "box", fields: ["name", "tagline", "website_url", "category_id", "custom_category", "logo"] },
   { title: "Story", hint: "Problem, audience, features", icon: "message", fields: ["problem", "audience", "description", "features"] },
   { title: "Details", hint: "Pricing, platforms, media", icon: "layers", fields: ["pricing_model", "pricing_note", "platforms", "tags", "video_url", "screenshots"] },
   { title: "Maker & launch", hint: "First comment and socials", icon: "user", fields: ["maker_comment", "x_url", "linkedin_url", "github_url", "preferred_launch_date"] },
@@ -289,6 +291,10 @@ export function SubmitForm({ categories, onSubmit = submitProduct, initial, scre
     setKitDone(true);
   }
 
+  const other = data.category_id === OTHER_CATEGORY;
+  const known = other ? sameCategory(data.custom_category, categories) : null;
+  const categoryName = other ? data.custom_category.trim() : categories.find((c) => String(c.id) === data.category_id)?.name;
+
   const showDraft = isNew && !draftDismissed && savedDraft && JSON.parse(savedDraft).data?.name && !data.name;
 
   return (
@@ -386,8 +392,21 @@ export function SubmitForm({ categories, onSubmit = submitProduct, initial, scre
                   <select {...bind("category_id")} className="input" required>
                     <option value="" disabled>Choose a category</option>
                     {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    <option value={OTHER_CATEGORY}>Other (type your own)</option>
                   </select>
                   {err("category_id")}
+                  {other && (
+                    <>
+                      <label htmlFor="custom_category" className="sr-only">Your category</label>
+                      <input {...bind("custom_category")} className="input" required minLength={2} maxLength={MAX_CUSTOM_CATEGORY} placeholder="Type your category, e.g. Pet care" aria-describedby="custom_category_hint" />
+                      <small id="custom_category_hint" role="status">
+                        {known ? (
+                          <>We already have <strong>{known.name}</strong>. <button type="button" className={styles.useIt} onClick={() => setData((d) => ({ ...d, category_id: String(known.id), custom_category: "" }))}>Use it</button></>
+                        ) : "We check new categories during review. If a close one exists, we may use that."}
+                      </small>
+                      {err("custom_category")}
+                    </>
+                  )}
                 </div>
               </div>
               <div className="field">
@@ -559,9 +578,7 @@ export function SubmitForm({ categories, onSubmit = submitProduct, initial, scre
                   <strong>{data.name || "Your product"}</strong>
                   <p className="muted">{data.tagline || "Your catchy tagline goes here"}</p>
                   <div className={styles.previewMeta}>
-                    {categories.find((c) => String(c.id) === data.category_id)?.name && (
-                      <span>{categories.find((c) => String(c.id) === data.category_id)?.name}</span>
-                    )}
+                    {categoryName && <span>{categoryName}</span>}
                     {data.pricing_model && <span>{PRICING_MODELS.find((p) => p.value === data.pricing_model)?.label}</span>}
                     {data.platforms.slice(0, 3).map((p) => <span key={p}>{p}</span>)}
                   </div>
@@ -599,10 +616,11 @@ export function SubmitForm({ categories, onSubmit = submitProduct, initial, scre
             ) : (
               <span className="muted">{isNew ? "Draft saves automatically" : "Most edits go live right away. A new website domain goes back to review."}</span>
             )}
+            {/* Keys: without them the same button turns into "submit" mid-click, and the last Continue sends the form. */}
             {step < STEPS.length - 1 ? (
-              <button type="button" className="btn btn-primary" onClick={() => go(step + 1)}>Continue<Icon name="arrowRight" size={16} /></button>
+              <button key="next" type="button" className="btn btn-primary" onClick={() => go(step + 1)}>Continue<Icon name="arrowRight" size={16} /></button>
             ) : (
-              <button className="btn btn-primary" disabled={pending}>{pending ? "Submitting…" : submitLabel}</button>
+              <button key="send" className="btn btn-primary" disabled={pending}>{pending ? "Submitting…" : submitLabel}</button>
             )}
           </div>
         </div>

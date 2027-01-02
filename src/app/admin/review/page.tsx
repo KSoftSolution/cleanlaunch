@@ -51,7 +51,7 @@ export default async function ReviewQueuePage({ searchParams }: PageProps<"/admi
                     {p.maker?.banned && <span className="badge" data-status="rejected">Banned maker</span>}
                   </strong>
                   <span>{p.tagline}</span>
-                  <span>by {p.maker?.full_name ?? "unknown"} · {p.category?.name ?? "no category"}</span>
+                  <span>by {p.maker?.full_name ?? "unknown"} · {p.category?.name ?? "needs a category"}</span>
                 </div>
                 <span className={`${styles.age} ${old ? styles.ageOld : ""}`}>
                   {old && <Icon name="alert" size={12} />}waiting {timeAgo(p.submitted_at).replace(" ago", "")}

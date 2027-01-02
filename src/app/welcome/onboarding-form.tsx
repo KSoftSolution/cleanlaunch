@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import type { Category } from "@/lib/types";
 import type { OnboardingProfile } from "@/lib/products";
 import { Icon, type IconName } from "@/components/icon";
-import { MIN_INTERESTS } from "@/lib/onboarding";
+import { MAX_INTERESTS, MIN_INTERESTS } from "@/lib/onboarding";
 import { completeOnboarding } from "./actions";
 import styles from "./welcome.module.css";
 import { keepPage } from "@/lib/keep-page";
@@ -78,6 +78,10 @@ export function OnboardingForm({ profile, categories }: { profile: OnboardingPro
           aria-describedby="topic-status"
           onChange={(e) => {
             const n = e.currentTarget.querySelectorAll('input[name="interests"]:checked').length;
+            if (n > MAX_INTERESTS) {
+              (e.target as HTMLInputElement).checked = false; // one too many: the earlier picks stay
+              return;
+            }
             setPicked(n);
             if (n >= MIN_INTERESTS) setTopicError(false);
           }}
@@ -92,7 +96,7 @@ export function OnboardingForm({ profile, categories }: { profile: OnboardingPro
         <p id="topic-status" className={topicError || fe.interests ? "error" : "muted"} role={topicError ? "alert" : undefined} aria-live="polite">
           {topicError || fe.interests
             ? `Pick at least ${MIN_INTERESTS} topics to continue${picked ? ` (${picked} selected)` : ""}.`
-            : `${picked} selected${short ? ` · pick ${MIN_INTERESTS - picked} more` : ""}`}
+            : `${picked} selected${short ? ` · pick ${MIN_INTERESTS - picked} more` : picked >= MAX_INTERESTS ? " · that's the most you can pick" : ""}`}
         </p>
         <div className={styles.nav}>
           <button type="button" className="btn btn-ghost" onClick={() => setStep(1)}><Icon name="arrowLeft" size={16} /> Back</button>

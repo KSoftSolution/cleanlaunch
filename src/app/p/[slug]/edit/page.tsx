@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getProfileRole } from "@/lib/products";
 import { getCategories, getMediaBySlug, getProductBySlug } from "@/lib/products";
+import { getRequestedCategory } from "@/lib/admin";
+import { OTHER_CATEGORY } from "@/lib/categories";
 import { updateProduct } from "@/app/products/actions";
 import { SubmitForm } from "@/app/submit/submit-form";
 import { Icon } from "@/components/icon";
@@ -22,6 +24,7 @@ export default async function EditProductPage({ params, searchParams }: PageProp
   if (!product || (product.maker_id !== user.id && !isAdmin)) notFound();
 
   const categoryId = categories.find((c) => c.slug === product.category?.slug)?.id;
+  const requested = await getRequestedCategory(product.id);
 
   return (
     <div className="container page" style={{ maxWidth: 1100 }}>
@@ -46,7 +49,8 @@ export default async function EditProductPage({ params, searchParams }: PageProp
           tagline: product.tagline,
           description: product.description ?? "",
           website_url: product.website_url,
-          category_id: categoryId ? String(categoryId) : "",
+          category_id: requested ? OTHER_CATEGORY : categoryId ? String(categoryId) : "",
+          custom_category: requested ?? "",
           logo_url: product.logo_url,
           problem: product.problem ?? "",
           audience: product.audience ?? "",

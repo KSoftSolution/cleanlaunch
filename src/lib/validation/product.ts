@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { PLATFORMS } from "@/lib/product-options";
+import { MAX_CUSTOM_CATEGORY, OTHER_CATEGORY } from "@/lib/categories";
 
 export const MAX_LOGO_BYTES = 1024 * 1024; // keep in sync with the storage bucket limit
 export const LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"] as const;
@@ -10,15 +12,6 @@ const optHttps = z.preprocess(
   z.url({ protocol: /^https$/, message: "Enter a valid https:// URL" }).max(300).nullable(),
 );
 
-export const PRICING_MODELS = [
-  { value: "free", label: "Free" },
-  { value: "freemium", label: "Freemium" },
-  { value: "trial", label: "Free trial" },
-  { value: "paid", label: "Paid" },
-  { value: "open_source", label: "Open source" },
-] as const;
-export const PLATFORMS = ["Web", "iOS", "Android", "macOS", "Windows", "Linux", "Chrome extension", "API"] as const;
-
 export const productSchema = z.object({
   name: z.string().trim().min(2, "Name is too short").max(60),
   tagline: z.string().trim().min(5, "Tagline is too short").max(120, "Keep the tagline under 120 characters"),
@@ -27,7 +20,9 @@ export const productSchema = z.object({
     .url({ protocol: /^https$/, message: "Enter a valid https:// URL" })
     .trim()
     .max(300),
-  category_id: z.coerce.number().int().positive("Choose a category"),
+  // "Other" = no category yet: the maker typed a name, and an admin files it during review.
+  category_id: z.preprocess((v) => (v === OTHER_CATEGORY ? null : v), z.coerce.number("Choose a category").int().positive("Choose a category").nullable()),
+  custom_category: optText(MAX_CUSTOM_CATEGORY).refine((v) => v === null || /^[\p{L}\p{N}][\p{L}\p{N} &+/.'-]+$/u.test(v), "Use letters and numbers, at least 2 characters"),
   problem: optText(600),
   audience: optText(300),
   features: z.array(z.string().trim().min(1).max(140, "Keep each feature under 140 characters")).max(6, "Up to 6 features"),
@@ -41,7 +36,7 @@ export const productSchema = z.object({
   github_url: optHttps,
   maker_comment: optText(2000),
   preferred_launch_date: z.preprocess((v) => (v === "" ? null : v), z.iso.date().nullable()),
-});
+}).refine((d) => d.category_id !== null || d.custom_category !== null, { path: ["custom_category"], message: "Type your category" });
 
 /** Read the wizard's FormData into (string echo values, parse result). */
 export function readProductForm(fd: FormData) {
@@ -49,9 +44,10 @@ export function readProductForm(fd: FormData) {
   const features = fd.getAll("features").map(String).map((f) => f.trim()).filter(Boolean);
   const platforms = fd.getAll("platforms").map(String);
   const tags = str("tags").split(",").map((t) => t.trim()).filter(Boolean);
-  const keys = ["name", "tagline", "description", "website_url", "category_id", "problem", "audience", "pricing_model", "pricing_note",
+  const keys = ["name", "tagline", "description", "website_url", "category_id", "custom_category", "problem", "audience", "pricing_model", "pricing_note",
     "video_url", "x_url", "linkedin_url", "github_url", "maker_comment", "preferred_launch_date"] as const;
   const values: Record<string, string> = Object.fromEntries(keys.map((k) => [k, str(k)]));
+  if (values.category_id !== OTHER_CATEGORY) values.custom_category = ""; // left over from an earlier choice
   values.features = features.join("\n");
   values.platforms = platforms.join(",");
   values.tags = tags.join(", ");

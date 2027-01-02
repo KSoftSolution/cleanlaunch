@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { TAGS } from "@/lib/cache-tags";
-import { getCategories, getLaunches } from "@/lib/products";
+import { getLaunches } from "@/lib/products";
+import { getCategoriesWithCounts } from "@/lib/home";
+import { CategoryChips } from "@/components/category-chips";
 import { Icon } from "@/components/icon";
 import { EmptyState, ProductCard, ProductList } from "@/components/product-card";
 import { ProductLogo } from "@/components/product-logo";
@@ -16,7 +18,7 @@ export async function LaunchesView({ category, home }: { category?: string; home
   "use cache";
   cacheTag(TAGS.board, TAGS.catalog);
   cacheLife("board");
-  const [categories, products] = await Promise.all([getCategories(), getLaunches({ categorySlug: category, limit: 50 })]);
+  const [categories, products] = await Promise.all([getCategoriesWithCounts(), getLaunches({ categorySlug: category, limit: 50 })]);
   const active = categories.find((c) => c.slug === category);
 
   return (
@@ -51,14 +53,7 @@ export async function LaunchesView({ category, home }: { category?: string; home
         </div>
       </header>
 
-      <nav className="chip-row" aria-label="Categories">
-        <Link href="/launches" className="chip" aria-current={!category ? "page" : undefined}>All</Link>
-        {categories.map((c) => (
-          <Link key={c.id} href={`/launches/${c.slug}`} className="chip" aria-current={c.slug === category ? "page" : undefined}>
-            {c.name}
-          </Link>
-        ))}
-      </nav>
+      <nav aria-label="Categories"><CategoryChips categories={categories} active={category} all /></nav>
 
       {products.length > 0 ? (
         <ProductList>

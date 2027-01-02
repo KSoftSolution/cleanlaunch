@@ -8,7 +8,7 @@ import { MakerAvatar, MakerLinks } from "@/components/maker-avatar";
 import { weekLabel } from "@/lib/weeks";
 import { env } from "@/lib/env";
 import { Stars } from "@/components/stars";
-import { PRICING_MODELS } from "@/lib/validation/product";
+import { PRICING_MODELS } from "@/lib/product-options";
 import { deleteReview } from "@/app/p/[slug]/extras-actions";
 import { ProductLogo } from "@/components/product-logo";
 import { UpvoteButton } from "@/components/upvote-button";

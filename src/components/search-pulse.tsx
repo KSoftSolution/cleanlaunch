@@ -20,7 +20,7 @@ export function SearchPulse({ pulse, placeholder }: { pulse: HeaderPulse | null;
   // Shared 1s clock: 0 on the server, so the prerendered pill shows the plain placeholder.
   const now = Math.floor(useNow(1000) / 1000);
 
-  if (!pulse || now === 0) return <span className={styles.text}>{placeholder}</span>;
+  if (!pulse || now === 0) return <span className={styles.text} aria-hidden="true">{placeholder}</span>;
 
   const ends = Date.parse(pulse.endsAt) / 1000;
   const starts = Date.parse(pulse.startsAt) / 1000;

@@ -53,7 +53,7 @@ export async function MyOrders({ productId }: { productId?: string } = {}) {
                 <span className={styles.badge} data-status={o.status}>{ORDER_LABEL[o.status]}</span>
               </span>
             </header>
-            <div className={styles.meter} aria-label={`${sent + tasksDone} of ${total} done, ${live} directories live`}>
+            <div className={styles.meter} role="img" aria-label={`${sent + tasksDone} of ${total} done, ${live} directories live`}>
               <i style={{ width: `${(100 * (sent + tasksDone)) / Math.max(1, total)}%` }} />
               <i data-live style={{ width: `${(100 * (live + tasksDone)) / Math.max(1, total)}%` }} />
             </div>

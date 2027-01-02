@@ -15,7 +15,7 @@ async function CopyrightYear() {
 
 const COLUMNS: { title: string; links: [string, string][] }[] = [
   { title: "Product", links: [["/week", "This week"], ["/launches", "Launches"], ["/explore", "Explore"], ["/founders", "Founders"], ["/pricing", "Pricing"]] },
-  { title: "Makers", links: [["/submit", "Launch a product"], ["/directories", "Directories"], ["/directories/autosubmit", "Done-for-you listing"], ["/tools", "Free tools"], ["/seo", "SEO report"], ["/ai-report", "AI report"], ["/startup-programs", "Free startup credits"], ["/investors", "Investors"]] },
+  { title: "Makers", links: [["/submit", "Launch a product"], ["/directories", "Directories"], ["/directories/autosubmit", "Done-for-you listing"], ["/tools", "Free tools"], ["/seo", "SEO report"], ["/ai-report", "AI report"], ["/alternatives", "Open source alternatives"], ["/startup-programs", "Free startup credits"], ["/investors", "Investors"]] },
   { title: "Company", links: [["/about", "About"], ["/faq", "FAQ"], ["/contact", "Contact"], ["/dashboard", "Dashboard"]] },
   { title: "Legal", links: [["/terms", "Terms"], ["/privacy", "Privacy"], ["/refund-policy", "Refunds"], ["/shipping-policy", "Delivery"]] },
 ];
@@ -27,7 +27,7 @@ export function SiteFooter() {
       <div className={styles.footer}>
         <div className={styles.top}>
           <div className={styles.brand}>
-            <Link href="/" className={styles.logo} aria-label="Launchevo home"><Logo /></Link>
+            <Link href="/" className={styles.logo}><Logo /></Link>
             <p className={styles.tagline}>Launch. Evolve. Grow. The startup launch &amp; growth platform.</p>
             <p className={styles.nlLabel}>Get the best new launches in your inbox.</p>
             <Suspense fallback={<div className={styles.nlSkeleton} aria-hidden="true" />}>

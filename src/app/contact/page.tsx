@@ -28,6 +28,7 @@ export default function ContactPage() {
         : <>Reply to any email you have received from us. A real person reads every message, usually within one working day.</>}
     >
       <PageLd type="ContactPage" path="/contact" name="Contact Launchevo" description={description} />
+      <h2 className="sr-only">What is it about?</h2>
       <div className={styles.cards}>
         <div className={styles.card}>
           <span className={styles.cardIcon}><Icon name="rocket" size={20} /></span>

@@ -11,6 +11,10 @@ import styles from "./search-palette.module.css";
 
 type Hit = { slug: string; name: string; tagline: string; logo_url: string | null; upvote_count: number };
 
+type CategoryHit = { slug: string; name: string; count: number };
+type Found = { results: Hit[]; categories: CategoryHit[] };
+const NOTHING: Found = { results: [], categories: [] };
+
 const QUICK = [
   { href: "/launches", label: "Browse all launches", icon: "rocket" },
   { href: "/explore", label: "Explore categories", icon: "compass" },
@@ -27,10 +31,10 @@ export function SearchPalette({ className, pulse = null }: { className?: string;
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [q, setQ] = useState("");
-  const [cache, setCache] = useState<Record<string, Hit[]>>({}); // per-term results for this session
+  const [cache, setCache] = useState<Record<string, Found>>({}); // per-term results for this session
   const [active, setActive] = useState(0);
   const key = q.trim().toLowerCase();
-  const hits = cache[key] ?? [];
+  const { results: hits, categories: cats } = cache[key] ?? NOTHING;
   const loading = key.length >= 2 && !(key in cache);
 
   const open = useCallback(() => {
@@ -60,14 +64,14 @@ export function SearchPalette({ className, pulse = null }: { className?: string;
     if (key.length < 2 || key in cache) return;
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
-      let results: Hit[] = [];
+      let found = NOTHING;
       try {
         const res = await fetch(`/api/search?q=${encodeURIComponent(key)}`, { signal: ctrl.signal });
-        if (res.ok) results = ((await res.json()) as { results: Hit[] }).results;
+        if (res.ok) found = { ...NOTHING, ...((await res.json()) as Found) };
       } catch (err) {
         if ((err as Error).name === "AbortError") return;
       }
-      setCache((c) => ({ ...c, [key]: results }));
+      setCache((c) => ({ ...c, [key]: found }));
     }, 120);
     return () => {
       clearTimeout(timer);
@@ -77,8 +81,9 @@ export function SearchPalette({ className, pulse = null }: { className?: string;
 
   const term = q.trim();
   const allHref = `/search?q=${encodeURIComponent(term)}`;
-  // Keyboard targets: every hit, then "see all results".
-  const count = term.length >= 2 ? hits.length + 1 : 0;
+  // Keyboard targets: every hit, the matching categories, then "see all results".
+  const last = hits.length + cats.length;
+  const count = term.length >= 2 ? last + 1 : 0;
 
   function go(href: string) {
     close();
@@ -95,7 +100,7 @@ export function SearchPalette({ className, pulse = null }: { className?: string;
       setActive((i) => (i - 1 + count) % count);
     } else if (e.key === "Enter") {
       e.preventDefault();
-      go(active < hits.length ? `/p/${hits[active].slug}` : allHref);
+      go(active < hits.length ? `/p/${hits[active].slug}` : active < last ? `/launches/${cats[active - hits.length].slug}` : allHref);
     }
   }
 
@@ -104,7 +109,6 @@ export function SearchPalette({ className, pulse = null }: { className?: string;
       <a
         href="/search"
         className={className}
-        aria-label="Search (Ctrl+K)"
         aria-haspopup="dialog"
         onClick={(e) => {
           e.preventDefault();
@@ -112,8 +116,9 @@ export function SearchPalette({ className, pulse = null }: { className?: string;
         }}
       >
         <Icon name="search" size={18} />
+        <span className="sr-only">Search</span>
         <SearchPulse pulse={pulse} placeholder="Search launches…" />
-        <kbd>Ctrl K</kbd>
+        <kbd aria-hidden="true">Ctrl K</kbd>
       </a>
 
       <dialog
@@ -177,8 +182,20 @@ export function SearchPalette({ className, pulse = null }: { className?: string;
                 </li>
               ))}
               {!loading && hits.length === 0 && <li className={styles.empty}>No products match &ldquo;{term}&rdquo;.</li>}
-              <li id={`search-opt-${hits.length}`} role="option" aria-selected={active === hits.length}>
-                <Link href={allHref} className={styles.item} data-active={active === hits.length || undefined} onClick={close} onMouseEnter={() => setActive(hits.length)}>
+              {cats.map((c, n) => {
+                const i = hits.length + n;
+                return (
+                  <li key={c.slug} id={`search-opt-${i}`} role="option" aria-selected={active === i}>
+                    <Link href={`/launches/${c.slug}`} className={styles.item} data-active={active === i || undefined} onClick={close} onMouseEnter={() => setActive(i)}>
+                      <span className={`icon-tile ${styles.tile}`}><Icon name="layers" size={16} /></span>
+                      <span className={styles.name}>All in {c.name}</span>
+                      <span className={styles.votes}>{c.count} {c.count === 1 ? "product" : "products"}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+              <li id={`search-opt-${last}`} role="option" aria-selected={active === last}>
+                <Link href={allHref} className={styles.item} data-active={active === last || undefined} onClick={close} onMouseEnter={() => setActive(last)}>
                   <span className={`icon-tile ${styles.tile}`}><Icon name="search" size={16} /></span>
                   <span className={styles.name}>See all results for &ldquo;{term}&rdquo;</span>
                   <Icon name="arrowRight" size={16} />

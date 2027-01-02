@@ -162,3 +162,5 @@
 .inline .input { flex: 1; min-width: 0; }
 .inline :global(.btn) { flex-shrink: 0; }
 @media (max-width: 520px) { .inline { flex-direction: column; } }
+
+.useIt { padding: 0; border: 0; background: none; color: var(--brand); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }

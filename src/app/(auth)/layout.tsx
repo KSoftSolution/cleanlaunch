@@ -22,7 +22,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         </div>
       </aside>
       <div className={styles.formSide}>
-        <Link href="/" className={styles.brand} aria-label="Launchevo home">
+        <Link href="/" className={styles.brand}>
           <Logo />
         </Link>
         <div className={styles.card}>{children}</div>

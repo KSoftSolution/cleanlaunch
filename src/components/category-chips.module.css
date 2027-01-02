@@ -1,0 +1,6 @@
+.more > summary { display: inline-block; cursor: pointer; list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary::after { content: " +"; }
+.more[open] { flex-basis: 100%; }
+.more[open] > summary::after { content: " −"; }
+.more > div { margin-top: var(--space-2); }

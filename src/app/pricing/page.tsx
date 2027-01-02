@@ -114,15 +114,15 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
         <AskAi prompt={`Is it worth launching on Launchevo (${site}/pricing)? Compare the free launch, Premium and ads with other launch platforms.`} />
       </header>
 
-      <dl className={styles.stats}>
+      <ul className={styles.stats}>
         {STATS.map((s) => (
-          <div key={s.label}>
-            <dt>{s.label}</dt>
-            <dd>{s.value}</dd>
+          <li key={s.label}>
+            <small>{s.label}</small>
+            <strong>{s.value}</strong>
             <span className="icon-tile" style={{ width: 40, height: 40 }}><Icon name={s.icon} size={18} /></span>
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
 
       <section aria-labelledby="tiers">
         <p className={styles.step} data-tone="warm">First · Launch</p>
@@ -166,7 +166,7 @@ export default async function PricingPage({ searchParams }: PageProps<"/pricing"
       <section aria-labelledby="compare">
         <h2 id="compare" className={styles.h2}>Compare plans</h2>
         <p className="muted">Everything a listing gets, side by side.</p>
-        <div className={styles.compareWrap}>
+        <div className={styles.compareWrap} tabIndex={0} role="region" aria-label="Compare the plans">
           <table className={styles.compare}>
             <thead>
               <tr>

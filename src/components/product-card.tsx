@@ -39,14 +39,19 @@ export function ProductCard({ product: p, rank, upvoted, isAuthed }: Props) {
 /** Gold check shown next to Premium products. */
 export function VerifiedBadge({ size = 16 }: { size?: number }) {
   return (
-    <span className={styles.verified} title="Verified Premium launch" aria-label="Verified">
+    <span className={styles.verified} role="img" title="Verified Premium launch" aria-label="Verified">
       <Icon name="check" size={size - 6} strokeWidth={3} />
     </span>
   );
 }
 
 export function ProductList({ children }: { children: React.ReactNode }) {
-  return <div className={styles.list}>{children}</div>;
+  return (
+    <div className={styles.list}>
+      <h2 className="sr-only">Products</h2>
+      {children}
+    </div>
+  );
 }
 
 /** Empty list placeholder. The icon says what the list holds (launches by default). */
@@ -54,7 +59,7 @@ export function EmptyState({ title, text, action, icon = "rocket" }: { title: st
   return (
     <div className={styles.empty}>
       <IconTile name={icon} size={52} />
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       <p className="muted">{text}</p>
       {action}
     </div>

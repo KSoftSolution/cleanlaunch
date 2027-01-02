@@ -2,8 +2,14 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { publicDb } from "@/lib/supabase/public";
 import { TAGS } from "@/lib/cache-tags";
+import { getCategoriesWithCounts, type CategoryWithCount } from "@/lib/home";
+import { looseCategories, matchCategories } from "@/lib/categories";
+import { todayUTC } from "@/lib/format";
 import type { ProductCardData } from "@/lib/types";
 
+export type CategoryHit = { slug: string; name: string; count: number };
+/** Products, plus the categories the term names ("fintech" names Finance). */
+export type SearchResult<T> = { results: T[]; categories: CategoryHit[] };
 export type SearchHit = { slug: string; name: string; tagline: string; logo_url: string | null; upvote_count: number };
 
 /** Normalised term for the instant-search box: lowercase, LIKE wildcards escaped, PostgREST separators removed. */
@@ -91,35 +97,70 @@ async function legacy<T>(term: string, select: string, limit: number) {
   return { data: (res.data ?? []) as unknown as T[], error: res.error };
 }
 
+type Row = { slug: string; name: string };
+
+/** Live products filed under these categories, most upvoted first. */
+async function inCategories<T>(ids: number[], select: string, limit: number): Promise<T[]> {
+  if (ids.length === 0) return [];
+  const { data, error } = await publicDb
+    .from("products")
+    .select(select)
+    .eq("status", "approved")
+    .lte("launch_date", todayUTC())
+    .in("category_id", ids)
+    .order("upvote_count", { ascending: false })
+    .limit(limit);
+  if (error) console.error("[search.category]", error.code, error.message);
+  return (data ?? []) as unknown as T[];
+}
+
+/**
+ * Text matches and category matches together. Order: products with the term in their name, then the
+ * category's products, then the other text matches. A term that only contains a category word
+ * ("legal help for shops") uses the category when the text search finds nothing.
+ */
+async function find<T extends Row>(term: string, select: string, limit: number) {
+  const live = (await getCategoriesWithCounts().catch((): CategoryWithCount[] => [])).filter((c) => c.count > 0);
+  let cats = matchCategories(term, live);
+  const [text, first] = await Promise.all([ranked<T>(term, select, limit), inCategories<T>(cats.map((c) => c.id), select, limit)]);
+  let filed = first;
+  if (!cats.length && !text.data.length && !text.error) {
+    cats = looseCategories(term, live);
+    filed = await inCategories<T>(cats.map((c) => c.id), select, limit);
+  }
+  const named = text.data.filter((p) => p.name.toLowerCase().includes(term));
+  const seen = new Set<string>();
+  const results = [...named, ...filed, ...text.data].filter((p) => !seen.has(p.slug) && seen.add(p.slug)).slice(0, limit);
+  return { results, categories: cats.slice(0, 3).map(({ slug, name, count }) => ({ slug, name, count })), error: text.error };
+}
+
 /**
  * Instant-search suggestions (header palette). Public data only, so it is cached across
  * visitors per term and expired with the launch board.
  */
-export async function searchSuggestions(term: string): Promise<SearchHit[]> {
+export async function searchSuggestions(term: string): Promise<SearchResult<SearchHit>> {
   "use cache";
-  cacheTag(TAGS.board);
+  cacheTag(TAGS.board, TAGS.catalog);
   cacheLife("board");
-  if (term.length < 2) return [];
-  const { data, error } = await ranked<SearchHit>(term, "slug, name, tagline, logo_url, upvote_count", 8);
+  if (term.length < 2) return { results: [], categories: [] };
+  const { error, ...found } = await find<SearchHit>(term, "slug, name, tagline, logo_url, upvote_count", 8);
   if (error) {
     console.error("[search.suggest]", error.code, error.message);
-    return [];
   }
-  return data;
+  return found;
 }
 
 /** Full results for the /search page: same ranking, as product cards. */
-export async function searchProductCards(query: string, limit = 30): Promise<ProductCardData[]> {
+export async function searchProductCards(query: string, limit = 30): Promise<SearchResult<ProductCardData>> {
   "use cache";
-  cacheTag(TAGS.board);
+  cacheTag(TAGS.board, TAGS.catalog);
   cacheLife("board");
   const term = searchTerm(query);
-  if (term.length < 2) return [];
-  let res = await ranked<ProductCardData>(term, `${CARD}, is_premium`, limit);
-  if (res.error?.code === "42703") res = await ranked<ProductCardData>(term, CARD, limit); // before migration 0009
+  if (term.length < 2) return { results: [], categories: [] };
+  let res = await find<ProductCardData>(term, `${CARD}, is_premium`, limit);
+  if (res.error?.code === "42703") res = await find<ProductCardData>(term, CARD, limit); // before migration 0009
   if (res.error) {
     console.error("[search.results]", res.error.code, res.error.message);
-    return [];
   }
-  return res.data;
+  return { results: res.results, categories: res.categories };
 }

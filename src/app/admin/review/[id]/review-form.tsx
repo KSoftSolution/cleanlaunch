@@ -28,7 +28,7 @@ const TEMPLATES: Record<Exclude<Decision, "approve">, string[]> = {
   ],
 };
 
-export function ReviewForm({ productId, today, productName, requirePlan }: { productId: string; today: string; productName: string; requirePlan: boolean }) {
+export function ReviewForm({ productId, today, productName, requirePlan, needsCategory }: { productId: string; today: string; productName: string; requirePlan: boolean; needsCategory: boolean }) {
   const [state, action, pending] = useActionState<ReviewState, FormData>(reviewProduct, {});
   const [decision, setDecision] = useState<Decision>("approve");
   const [checked, setChecked] = useState<boolean[]>(CHECKS.map(() => false));
@@ -36,7 +36,7 @@ export function ReviewForm({ productId, today, productName, requirePlan }: { pro
 
   const allChecked = checked.every(Boolean);
   const canSubmit =
-    !pending && (decision === "approve" ? allChecked : note.trim().length >= (decision === "changes" ? 10 : 5));
+    !pending && (decision === "approve" ? allChecked && !needsCategory : note.trim().length >= (decision === "changes" ? 10 : 5));
 
   const label = { approve: "Approve & schedule", changes: "Send back to maker", reject: "Reject permanently" }[decision];
   const btnClass = decision === "reject" ? "btn btn-danger btn-block" : "btn btn-primary btn-block";
@@ -134,6 +134,9 @@ export function ReviewForm({ productId, today, productName, requirePlan }: { pro
       >
         {pending ? "Saving…" : label}
       </button>
+      {decision === "approve" && needsCategory && (
+        <small role="note" style={{ textAlign: "center", color: "var(--danger)" }}>Save a category for this product first.</small>
+      )}
       {decision === "approve" && !allChecked && (
         <small className="muted" style={{ textAlign: "center" }}>Tick every checklist item to approve.</small>
       )}

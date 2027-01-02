@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { getAllApprovedSlugs } from "@/lib/products";
 import { getDirectories } from "@/lib/directories-data";
 import { getCategoriesWithCounts } from "@/lib/home";
+import { PAID_TOOLS } from "@/lib/alternatives-data";
 import { TOOLS } from "@/lib/tools/registry";
 import { createClient } from "@/lib/supabase/server";
 import { isPrelaunch } from "@/lib/prelaunch-gate";
@@ -36,6 +37,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/ai-report`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/directories`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/investors`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${base}/alternatives`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${base}/startup-programs`, changeFrequency: "monthly", priority: 0.7 },
     { url: `${base}/about`, changeFrequency: "monthly", priority: 0.4 },
     { url: `${base}/faq`, changeFrequency: "monthly", priority: 0.4 },
@@ -46,6 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${base}/shipping-policy`, changeFrequency: "yearly", priority: 0.2 },
     { url: `${base}/directories/autosubmit`, changeFrequency: "monthly", priority: 0.5 },
     ...directories.map((d) => ({ url: `${base}/directories/${d.slug}`, changeFrequency: "monthly" as const, priority: 0.5 })),
+    ...PAID_TOOLS.map((t) => ({ url: `${base}/alternatives/${t.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),
     ...TOOLS.map((t) => ({ url: `${base}/tools/${t.slug}`, changeFrequency: "monthly" as const, priority: 0.6 })),
     // Only categories with live products: an empty listing page is thin content.
     ...categories.filter((c) => c.count > 0).map((c) => ({ url: `${base}/launches/${c.slug}`, changeFrequency: "daily" as const, priority: 0.7 })),

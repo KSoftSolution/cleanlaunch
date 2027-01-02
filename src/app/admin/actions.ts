@@ -6,7 +6,8 @@ import { revalidatePath, updateTag } from "next/cache";
 import { revalidateProduct } from "@/lib/revalidate";
 import { requireAdmin, getNextInQueue } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
-import { todayUTC } from "@/lib/format";
+import { slugify, todayUTC } from "@/lib/format";
+import { MAX_CUSTOM_CATEGORY, OTHER_CATEGORY, sameCategory } from "@/lib/categories";
 import { notifyUser, type EmailSpec } from "@/lib/notify";
 import { htmlNote } from "@/lib/mailer";
 import { CURRENCY, LIMITS, MAX_OFFLINE_AMOUNT, PAY_METHODS } from "@/lib/pricing";
@@ -14,8 +15,8 @@ import { PLAN_COLUMNS, PRICING_TAG, type PlanRow } from "@/lib/plans";
 import { TAGS } from "@/lib/cache-tags";
 import { formatMoney } from "@/lib/format";
 import { currentWeek, isValidWeek, shiftWeek, weekDates, weekLabel } from "@/lib/weeks";
-import { directorySchema } from "@/lib/directories";
-import { planParts, planSchema as directoryPlanSchema, targetSchema as growthTargetSchema } from "@/lib/directory-service";
+import { planParts } from "@/lib/directory-service";
+import { directorySchema, planSchema as directoryPlanSchema, targetSchema as growthTargetSchema } from "@/lib/validation/directory";
 import { upsertSubmissions } from "@/lib/submissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { hasServerEnv } from "@/lib/server-env";
@@ -63,11 +64,13 @@ export async function reviewProduct(_prev: ReviewState, formData: FormData): Pro
 
   const supabase = await createClient();
   const [{ data: product }, { data: settings }] = await Promise.all([
-    supabase.from("products").select("id, slug, name, maker_id, status, submitted_at, is_premium, launch_date").eq("id", input.id).maybeSingle(),
+    supabase.from("products").select("id, slug, name, maker_id, status, submitted_at, is_premium, launch_date, category_id").eq("id", input.id).maybeSingle(),
     // Authoritative (uncached) read: the listing policy decides whether approval publishes.
     input.decision === "approve" ? supabase.from("site_settings").select("require_plan").maybeSingle() : Promise.resolve({ data: null }),
   ]);
   if (!product) return { error: "Product not found" };
+
+  if (input.decision === "approve" && !product.category_id) return { error: "Save a category for this product first." };
 
   const reviewed = { reviewed_at: new Date().toISOString(), reviewed_by: admin.id };
   let update: Record<string, unknown>;
@@ -161,6 +164,53 @@ async function notifyPublished(product: { slug: string; name: string; maker_id: 
       key: `published-${product.slug}-${launch}`,
     },
   );
+}
+
+// ------------------------------------------------------------------ category
+const categoryChoice = z.union([
+  z.object({ id: z.uuid(), category_id: z.coerce.number().int().positive() }),
+  z.object({ id: z.uuid(), category_id: z.literal(OTHER_CATEGORY), new_name: z.string().trim().min(2).max(MAX_CUSTOM_CATEGORY) }),
+]);
+
+/** Files a product under a category. A new name becomes a public category, unless we already have it under another name. */
+export async function setProductCategory(_prev: ReviewState, formData: FormData): Promise<ReviewState> {
+  const admin = await requireAdmin();
+  const parsed = categoryChoice.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) return { error: "Choose a category, or type a name of 2 to 40 characters." };
+  const input = parsed.data;
+
+  const supabase = await createClient();
+  const [{ data: product }, { data: categories }] = await Promise.all([
+    supabase.from("products").select("id, slug, name").eq("id", input.id).maybeSingle(),
+    supabase.from("categories").select("id, slug, name"),
+  ]);
+  if (!product || !categories) return { error: "Could not load the product. Please retry." };
+
+  let category: { id: number; name: string } | null | undefined;
+  if ("new_name" in input) {
+    category = sameCategory(input.new_name, categories);
+    if (!category) {
+      const slug = slugify(input.new_name);
+      if (!slug) return { error: "Use letters or numbers from the English alphabet, so the category gets a web address." };
+      const { data, error } = await supabase.from("categories").insert({ slug, name: input.new_name }).select("id, name").single();
+      if (error) {
+        console.error("[category.create]", error.code, error.message);
+        return { error: error.code === "23505" ? "That category already exists. Choose it from the list." : "Could not create the category. Please retry." };
+      }
+      category = data;
+    }
+  } else category = categories.find((c) => c.id === input.category_id);
+  if (!category) return { error: "That category no longer exists." };
+
+  let { error } = await supabase.from("products").update({ category_id: category.id, custom_category: null }).eq("id", product.id);
+  if (error?.code === "PGRST204") ({ error } = await supabase.from("products").update({ category_id: category.id }).eq("id", product.id)); // before migration 0047
+  if (error) {
+    console.error("[product.category]", error.code, error.message);
+    return { error: "Could not save the category. Please retry." };
+  }
+  await audit(supabase, admin.id, { action: "product.category", target_type: "product", target_id: product.id, target_label: product.name, note: category.name });
+  revalidateEverywhere(product.slug);
+  return {};
 }
 
 // ------------------------------------------------------------------ product toggles (products table)

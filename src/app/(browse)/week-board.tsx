@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cacheLife, cacheTag } from "next/cache";
 import { getCategoriesWithCounts, getUpcoming } from "@/lib/home";
+import { CategoryChips } from "@/components/category-chips";
 import { getActiveAd, getWeekBoard } from "@/lib/promo";
 import { CURRENCY } from "@/lib/pricing";
 import { getPricing } from "@/lib/plans";
@@ -118,15 +119,15 @@ export async function WeekBoard({ week: requested }: { week?: string }) {
             action={<Link href="/submit" className="btn btn-primary">Launch your product</Link>}
           />
         ) : (
-          <ol className={styles.list}>
+          <><h2 className="sr-only">Products</h2><ol className={styles.list}>
             {board.map((p, i) => (
               <li key={p.id} className={styles.row} data-top={i < 3 || undefined}>
-                <span className={styles.rank} data-rank={i + 1} aria-label={`Rank ${i + 1}`}>{String(i + 1).padStart(2, "0")}</span>
+                <span className={styles.rank} data-rank={i + 1} role="img" aria-label={`Rank ${i + 1}`}>{String(i + 1).padStart(2, "0")}</span>
                 <ProductCard product={p} />
                 {i + 1 === adAfter && sponsored && <div className={styles.adRow}>{sponsored}</div>}
               </li>
             ))}
-          </ol>
+          </ol></>
         )}
         {openSpots.length > 0 && (
           <Link href="/submit" className={styles.spots}>
@@ -158,11 +159,7 @@ export async function WeekBoard({ week: requested }: { week?: string }) {
 
       <section className={styles.block} aria-labelledby="cats">
         <h2 id="cats" className={styles.h2}><Icon name="layers" size={18} />Browse by category</h2>
-        <div className="chip-row">
-          {categories.map((c) => (
-            <Link key={c.id} href={`/launches/${c.slug}`} className="chip">{c.name}{c.count > 0 && <span className="muted"> {c.count}</span>}</Link>
-          ))}
-        </div>
+        <CategoryChips categories={categories} counts />
       </section>
 
       <GuestOnly>
